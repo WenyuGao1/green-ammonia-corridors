@@ -2,10 +2,9 @@
 
 Interactive screening dashboard for future green ammonia trade corridors.
 
-> **Live demo:** GitHub Pages is configured to serve the dashboard from the
-> repository Pages URL after the repository is published and the Pages workflow
-> completes. The root Pages URL redirects to the interactive HTML artifact in
-> `output/`.
+> **Live demo:** Open the interactive dashboard on
+> [GitHub Pages](https://wenyugao1.github.io/green_ammonia_trade_corridor_simulator/).
+> The Pages root redirects to the standalone HTML artifact in `output/`.
 
 The project combines a techno-economic cost model, representative maritime
 routes, geospatial corridor comparison, scenario controls, and transparent data
@@ -486,17 +485,10 @@ GitHub Actions uploads the tracked `output/` directory as the Pages artifact and
 deploys it to the repository GitHub Pages site. `output/index.html` redirects
 the Pages root URL to the standalone interactive dashboard.
 
-After publication, the README live-demo callout should be updated to the final
-Pages URL, typically:
+The live demo is published at:
 
 ```text
-https://<github-user>.github.io/<repository-name>/
-```
-
-For this project, the intended repository slug is:
-
-```text
-green-ammonia-trade-corridor-simulator
+https://wenyugao1.github.io/green_ammonia_trade_corridor_simulator/
 ```
 
 Pages for custom workflows must be enabled for the repository if GitHub does
