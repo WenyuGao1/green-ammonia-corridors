@@ -1,0 +1,14 @@
+region,iso_or_region,primary_resource,indicative_power_price_usd_per_mwh,renewable_resource_score,port_readiness_score,water_stress_penalty,policy_infrastructure_score,notes
+Australia,AUS,Solar and wind,29,92,76,38,72,Large renewable land base and export-oriented ports.
+Chile,CHL,Solar and wind,24,95,62,60,70,"Atacama solar and southern wind potential, with water and distance constraints."
+Morocco,MAR,Solar and wind,25,88,68,50,74,Strong proximity to Europe and established chemical export base.
+Saudi Arabia,SAU,Solar,24,91,73,75,72,Large project pipeline and strong solar resource; desalination required.
+Oman,OMN,Solar and wind,26,90,74,70,78,Emerging hydrogen export hub at Duqm and Salalah.
+United Arab Emirates,ARE,Solar,27,86,82,78,76,High infrastructure readiness but water stress is material.
+India,IND,Solar and wind,32,82,70,55,66,Very large renewable scale-up potential and ammonia demand base.
+Scotland / UK,GBR,Offshore wind,42,82,84,10,86,North Sea offshore wind with short route to European demand centers.
+Norway,NOR,Hydropower and wind,44,78,86,8,88,High infrastructure and policy readiness with low water stress.
+United States,USA,Solar and wind,31,85,82,35,74,Large renewable base and Gulf Coast industrial infrastructure.
+Brazil,BRA,Wind and solar,28,86,66,25,68,Strong northeast wind/solar hybrid potential and Atlantic access.
+South Africa,ZAF,Solar and wind,30,84,58,45,62,Excellent renewable resources; infrastructure and policy execution are key.
+Namibia,NAM,Solar and wind,27,91,55,35,62,Strong solar and wind export potential with project and terminal maturity still developing.
