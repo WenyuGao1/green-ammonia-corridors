@@ -152,6 +152,50 @@ def _build_app_data(
                 "deliveredCost": float(row["delivered_cost_usd_per_tonne_nh3"]),
                 "h2EquivalentCost": float(row["delivered_cost_usd_per_kg_h2_equivalent"]),
                 "h2AfterCracking": float(row["delivered_h2_after_cracking_usd_per_kg_h2"]),
+                "commodityBenchmarks": {
+                    "greyNh3Delivered": _safe_float(row, "conv_grey_nh3_delivered_usd_per_tonne"),
+                    "blueNh3Delivered": _safe_float(row, "conv_blue_nh3_delivered_usd_per_tonne"),
+                    "carbonAdjustedGrey": _safe_float(row, "carbon_adjusted_grey_nh3_cost_usd_per_tonne"),
+                    "greyCarbonIntensity": _safe_float(row, "conv_grey_nh3_carbon_intensity_tco2_per_tonne"),
+                    "greenPremiumVsGrey": _safe_float(row, "green_premium_vs_grey_usd_per_tonne"),
+                    "greenPremiumVsCarbonAdjustedGrey": _safe_float(row, "green_premium_vs_carbon_adjusted_grey_usd_per_tonne"),
+                    "greenPremiumVsBlue": _safe_float(row, "green_premium_vs_blue_usd_per_tonne"),
+                    "carbonPriceRequiredForGreyParity": _safe_float(row, "carbon_price_required_for_grey_parity_usd_per_tco2"),
+                    "marketLabel": str(row.get("conv_market_label", row.get("importer", ""))),
+                    "sourceName": str(row.get("conv_source_name", "")),
+                    "sourceUrl": str(row.get("conv_source_url", "")),
+                    "sourceNote": str(row.get("conv_source_note", "")),
+                    "dataQuality": str(row.get("conv_data_quality", "")),
+                },
+                "powerBenchmarks": {
+                    "wholesalePower": _safe_float(row, "power_wholesale_power_usd_per_mwh"),
+                    "industrialPower": _safe_float(row, "power_industrial_power_usd_per_mwh"),
+                    "lngPower": _safe_float(row, "power_lng_power_benchmark_usd_per_mwh"),
+                    "cleanFirmPower": _safe_float(row, "power_clean_firm_power_benchmark_usd_per_mwh"),
+                    "marketCarbonPrice": _safe_float(row, "power_carbon_price_usd_per_tco2"),
+                    "ammoniaPowerCost": _safe_float(row, "ammonia_to_power_cost_usd_per_mwh"),
+                    "powerGapVsCleanFirm": _safe_float(row, "power_gap_vs_clean_firm_usd_per_mwh"),
+                    "powerGapVsLng": _safe_float(row, "power_gap_vs_lng_usd_per_mwh"),
+                    "breakEvenDeliveredNh3ForPowerParity": _safe_float(row, "break_even_delivered_nh3_for_power_parity_usd_per_tonne"),
+                    "breakEvenPowerPriceForPowerParity": _safe_float(row, "break_even_power_price_for_power_parity_usd_per_mwh"),
+                    "breakEvenPowerPriceForGreyParity": _safe_float(row, "break_even_power_price_for_grey_parity_usd_per_mwh"),
+                    "marketLabel": str(row.get("power_market_label", row.get("importer", ""))),
+                    "sourceName": str(row.get("power_source_name", "")),
+                    "sourceUrl": str(row.get("power_source_url", "")),
+                    "sourceNote": str(row.get("power_source_note", "")),
+                    "dataQuality": str(row.get("power_data_quality", "")),
+                },
+                "viability": {
+                    "energyCarrierScore": _safe_float(row, "energy_carrier_viability_score"),
+                    "energyCarrierBand": str(row.get("energy_carrier_viability_band", "")),
+                    "commodityScore": _safe_float(row, "commodity_competitiveness_score"),
+                    "powerScore": _safe_float(row, "power_competitiveness_score"),
+                    "fertiliserScore": _safe_float(row, "fertiliser_viability_score"),
+                    "marineFuelScore": _safe_float(row, "marine_fuel_viability_score"),
+                    "powerGenerationScore": _safe_float(row, "power_viability_score"),
+                    "hydrogenCarrierScore": _safe_float(row, "hydrogen_carrier_viability_score"),
+                    "bestFitEndUse": str(row.get("best_fit_end_use", "")),
+                },
                 "feasibilityScore": float(row["feasibility_score"]),
                 "feasibilityBand": str(row["feasibility_band"]),
                 "mainEndUse": str(row["main_end_use_option"]),
@@ -228,6 +272,15 @@ def _build_app_data(
             "shippingUsdPerTonneNh3Per1000km": assumptions.shipping_usd_per_tonne_nh3_per_1000km,
             "importTerminalUsdPerTonneNh3": assumptions.import_terminal_usd_per_tonne_nh3,
             "crackingUsdPerKgH2": assumptions.cracking_cost_usd_per_kg_h2,
+            "nh3LhvMwhPerTonne": assumptions.nh3_lhv_mwh_per_tonne,
+            "ammoniaPowerGenerationEfficiency": assumptions.ammonia_power_generation_efficiency,
+            "ammoniaPowerVariableOmUsdPerMwh": assumptions.ammonia_power_variable_om_usd_per_mwh,
+            "ammoniaPowerNoxRetrofitAdderUsdPerMwh": assumptions.ammonia_power_nox_retrofit_adder_usd_per_mwh,
+            "defaultCarbonPriceUsdPerTco2": assumptions.default_carbon_price_usd_per_tco2,
+            "greenPremiumScoreBestUsdPerTonneNh3": assumptions.green_premium_score_best_usd_per_tonne_nh3,
+            "greenPremiumScoreWorstUsdPerTonneNh3": assumptions.green_premium_score_worst_usd_per_tonne_nh3,
+            "powerGapScoreBestUsdPerMwh": assumptions.power_gap_score_best_usd_per_mwh,
+            "powerGapScoreWorstUsdPerMwh": assumptions.power_gap_score_worst_usd_per_mwh,
             "deliveredCostScoreBestUsdPerTonneNh3": assumptions.delivered_cost_score_best_usd_per_tonne_nh3,
             "deliveredCostScoreWorstUsdPerTonneNh3": assumptions.delivered_cost_score_worst_usd_per_tonne_nh3,
             "distanceScoreBestKm": assumptions.distance_score_best_km,
@@ -288,10 +341,12 @@ def _build_app_data(
         "sourceNotes": source_notes,
         "dataLineage": data_lineage or {},
         "methodology": [
-            "This is a screening-level techno-economic model for comparing relative green ammonia corridor potential.",
+            "This is a screening-level techno-economic model for testing whether delivered green ammonia can become a credible renewable-energy trade carrier.",
             "Shipping distance starts from a Haversine great-circle approximation, then uses representative sea-route distances where route rows are available.",
             "Delivered cost combines financialized H2 input, Haber-Bosch conversion, storage/loading, route-adjusted shipping, and import terminal cost.",
-            "The feasibility score is reported through economic, readiness, and strategic layers before being combined into a 0-100 composite score.",
+            "Commodity parity compares delivered green ammonia with grey ammonia, blue ammonia, and carbon-adjusted grey ammonia benchmark ranges for the destination market.",
+            "Power-use parity converts delivered NH3 into USD/MWh using NH3 lower heating value and a power-plant efficiency assumption, then compares it with local electricity benchmarks.",
+            "The carrier viability score blends commodity competitiveness, power-use competitiveness, and policy/infrastructure readiness; the route-readiness score remains visible as a supporting diagnostic.",
             "Routes are representative maritime waypoints for screening visualization, not AIS-derived vessel tracks or navigational routes.",
             "The model is not investment advice and does not replace engineering, shipping, safety, permitting, or finance diligence.",
         ],
@@ -327,8 +382,22 @@ def write_dashboard_html(
         data_lineage,
     )
     app_json = _json_for_script(app_data)
-    best_cost = corridors.loc[corridors["delivered_cost_usd_per_tonne_nh3"].idxmin()]
-    best_score = corridors.loc[corridors["feasibility_score"].idxmax()]
+    best_premium = corridors.loc[
+        corridors["green_premium_vs_carbon_adjusted_grey_usd_per_tonne"].idxmin()
+    ]
+    best_power_gap = corridors.loc[corridors["power_gap_vs_clean_firm_usd_per_mwh"].idxmin()]
+    best_premium_value = float(best_premium["green_premium_vs_carbon_adjusted_grey_usd_per_tonne"])
+    best_power_gap_value = float(best_power_gap["power_gap_vs_clean_firm_usd_per_mwh"])
+    best_premium_label = (
+        f"-{format_usd(abs(best_premium_value), 0)}"
+        if best_premium_value < 0
+        else format_usd(best_premium_value, 0)
+    )
+    best_power_gap_label = (
+        f"-{format_usd(abs(best_power_gap_value), 0)}"
+        if best_power_gap_value < 0
+        else format_usd(best_power_gap_value, 0)
+    )
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -354,7 +423,7 @@ def write_dashboard_html(
       --violet: #7463a5;
       --shadow: 0 18px 45px rgba(21, 32, 30, 0.16);
       --sidebar-width: clamp(460px, 31vw, 620px);
-      --sidebar-analysis-width: clamp(720px, 44vw, 860px);
+      --sidebar-analysis-width: clamp(900px, 68vw, 1160px);
       --sidebar-gap: 18px;
       font-family: {FONT_STACK};
     }}
@@ -856,11 +925,11 @@ def write_dashboard_html(
 
     .corridor-card {{
       width: 100%;
-      min-height: 58px;
+      min-height: 78px;
       display: grid;
-      grid-template-columns: 28px minmax(0, 1fr) minmax(48px, auto);
+      grid-template-columns: 28px minmax(0, 1fr) minmax(96px, auto);
       gap: 10px;
-      align-items: start;
+      align-items: center;
       padding: 10px;
       border-radius: 8px;
       background: #ffffff;
@@ -901,13 +970,77 @@ def write_dashboard_html(
       font-size: 11px;
     }}
 
+    .corridor-card-main {{
+      min-width: 0;
+      display: grid;
+      gap: 5px;
+    }}
+
+    .corridor-meta {{
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      line-height: 1.18;
+    }}
+
+    .corridor-cost-bar {{
+      width: 100%;
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(23, 35, 34, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(23, 35, 34, 0.04);
+    }}
+
+    .corridor-cost-bar span {{
+      display: block;
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bar-color);
+    }}
+
     .corridor-score {{
-      min-width: 44px;
-      text-align: right;
-      color: var(--green);
-      font-size: 18px;
+      justify-self: end;
+    }}
+
+    .status-badge {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      max-width: 132px;
+      min-height: 28px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(23, 35, 34, 0.08);
+      color: var(--muted);
+      font-size: 10px;
       font-weight: 950;
-      line-height: 1;
+      line-height: 1.1;
+      text-align: center;
+      white-space: normal;
+    }}
+
+    .status-badge.good {{
+      background: rgba(46, 125, 91, 0.14);
+      color: #1e6f55;
+    }}
+
+    .status-badge.near {{
+      background: rgba(47, 140, 141, 0.14);
+      color: #176b6e;
+    }}
+
+    .status-badge.watch {{
+      background: rgba(182, 121, 24, 0.14);
+      color: #7d5413;
+    }}
+
+    .status-badge.risk {{
+      background: rgba(181, 83, 70, 0.14);
+      color: #8d3e35;
     }}
 
     .selected-corridor {{
@@ -1040,6 +1173,63 @@ def write_dashboard_html(
       line-height: 1.15;
     }}
 
+    .analysis-card .note {{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }}
+
+    .benchmark-list {{
+      display: grid;
+      gap: 8px;
+    }}
+
+    .benchmark-row {{
+      display: grid;
+      grid-template-columns: minmax(118px, 0.85fr) minmax(96px, 1fr) minmax(104px, max-content);
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+    }}
+
+    .benchmark-row > span:first-child {{
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }}
+
+    .benchmark-row strong {{
+      min-width: 104px;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.15;
+      justify-self: end;
+      text-align: right;
+      white-space: nowrap;
+    }}
+
+    .benchmark-row .bar-track {{
+      height: 11px;
+      min-width: 96px;
+      background: rgba(23, 35, 34, 0.08);
+    }}
+
+    .benchmark-row.negative strong {{
+      color: #1e6f55;
+    }}
+
+    .benchmark-row.positive strong {{
+      color: #8d3e35;
+    }}
+
+    .end-use-grid {{
+      display: grid;
+      gap: 8px;
+    }}
+
     .bar-list {{
       display: grid;
       gap: 7px;
@@ -1125,32 +1315,6 @@ def write_dashboard_html(
       background: var(--segment);
     }}
 
-    .ranking-bars {{
-      display: grid;
-      gap: 8px;
-    }}
-
-    .ranking-row {{
-      display: grid;
-      grid-template-columns: minmax(120px, 1fr) minmax(120px, 1.4fr) 64px;
-      gap: 8px;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 800;
-    }}
-
-    .ranking-row .bar-track {{
-      height: 12px;
-      background: rgba(23, 35, 34, 0.08);
-      box-shadow: inset 0 0 0 1px rgba(23, 35, 34, 0.04);
-    }}
-
-    .ranking-row .bar-fill {{
-      min-width: 10px;
-      box-shadow: inset 0 -1px 0 rgba(23, 35, 34, 0.1);
-    }}
-
     .model-controls {{
       display: grid;
       gap: 10px;
@@ -1225,25 +1389,6 @@ def write_dashboard_html(
       background: rgba(255, 255, 255, 0.82);
       padding: 0 10px;
       font-weight: 800;
-    }}
-
-    .scenario-presets {{
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }}
-
-    .scenario-presets button {{
-      min-height: 34px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 900;
-    }}
-
-    .scenario-presets button.active {{
-      border-color: rgba(46, 125, 91, 0.45);
-      background: rgba(46, 125, 91, 0.12);
-      color: #145f5a;
     }}
 
     .scenario-row {{
@@ -1695,7 +1840,7 @@ def write_dashboard_html(
     @media (max-width: 1180px) {{
       :root {{
         --sidebar-width: clamp(440px, 38vw, 520px);
-        --sidebar-analysis-width: clamp(600px, 58vw, 720px);
+        --sidebar-analysis-width: min(calc(100vw - 42px), 920px);
       }}
 
       .app-shell {{ grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }}
@@ -1709,6 +1854,9 @@ def write_dashboard_html(
       body.analysis-open .top-tools {{
         left: calc(14px + var(--sidebar-analysis-width) + var(--sidebar-gap));
         width: clamp(240px, 24vw, 300px);
+      }}
+      body.analysis-open .analysis-panel {{
+        grid-template-columns: 1fr;
       }}
       body.sidebar-collapsed .top-tools {{
         left: 50%;
@@ -1807,8 +1955,7 @@ def write_dashboard_html(
 
       .bar-row,
       .weight-row,
-      .scenario-row,
-      .ranking-row {{
+      .scenario-row {{
         grid-template-columns: 1fr;
         gap: 5px;
       }}
@@ -1854,8 +2001,8 @@ def write_dashboard_html(
         </div>
         <h1 id="appTitle">Green Ammonia Trade Corridor Simulator</h1>
         <div class="brand-metrics">
-          <div class="metric-chip"><span id="lowestCostLabel">Lowest delivered cost</span><strong id="lowestCostValue">{format_usd(float(best_cost['delivered_cost_usd_per_tonne_nh3']), 0)}/tNH3</strong></div>
-          <div class="metric-chip"><span id="topFeasibilityLabel">Top feasibility</span><strong id="topFeasibilityValue">{float(best_score['feasibility_score']):.1f}/100</strong></div>
+          <div class="metric-chip"><span id="lowestCostLabel">Lowest green premium</span><strong id="lowestCostValue">{best_premium_label}/tNH3</strong></div>
+          <div class="metric-chip"><span id="topFeasibilityLabel">Smallest power gap</span><strong id="topFeasibilityValue">{best_power_gap_label}/MWh</strong></div>
         </div>
       </header>
 
@@ -1902,17 +2049,6 @@ def write_dashboard_html(
           </div>
         </section>
 
-        <section class="section accordion" id="costPanel">
-          <button class="accordion-summary" type="button" aria-controls="costPanelContent" aria-expanded="false">
-            <span class="accordion-title" id="costPanelTitle">Cost ranking</span>
-            <span class="accordion-value">USD/tNH3</span>
-            <span class="accordion-chevron">v</span>
-          </button>
-          <div class="accordion-content" id="costPanelContent">
-            <div id="costRanking" class="analysis-card" style="margin:0 14px 14px;"></div>
-          </div>
-        </section>
-
         <section class="section accordion" id="otherPanel">
           <button class="accordion-summary" type="button" aria-controls="otherPanelContent" aria-expanded="false">
             <span class="accordion-title" id="otherPanelTitle">Other</span>
@@ -1940,10 +2076,6 @@ def write_dashboard_html(
                 <h4 id="otherSelectionTitle">Why these corridors</h4>
                 <p class="footer-description route-selection-note" id="selectionIntro">The map is curated around representative future international trade axes, not a complete announced-project pipeline.</p>
                 <ul id="selectionList" class="method-list"></ul>
-              </section>
-              <section class="other-block">
-                <h4 id="otherScoringTitle">Advanced scoring</h4>
-                <div class="model-controls" id="weightControls"></div>
               </section>
               <section class="other-block">
                 <h4 id="otherAssumptionsTitle">Cost assumptions</h4>
@@ -2031,22 +2163,21 @@ def write_dashboard_html(
       shippingCost: Number(assumptions.shippingUsdPerTonneNh3Per1000km || 18),
       electrolyserKwh: Number(assumptions.electrolyserKwhPerKgH2 || 52),
       routeMultiplier: 1,
-      crackingCost: Number(assumptions.crackingUsdPerKgH2 || 1.2)
+      crackingCost: Number(assumptions.crackingUsdPerKgH2 || 1.2),
+      carbonPrice: Number(assumptions.defaultCarbonPriceUsdPerTco2 || 100),
+      greyNh3Cost: 430,
+      powerEfficiency: Number(assumptions.ammoniaPowerGenerationEfficiency || 0.42),
+      powerBenchmark: 165,
+      generationOm: Number(assumptions.ammoniaPowerVariableOmUsdPerMwh || 12),
+      noxAdder: Number(assumptions.ammoniaPowerNoxRetrofitAdderUsdPerMwh || 8)
     }};
     const scenarioState = {{ ...baseScenario }};
-    const scenarioPresets = [
-      {{ key: "base", labelKey: "presetBase", endUseKey: "portfolio", values: {{ ...baseScenario }} }},
-      {{ key: "lowPower", labelKey: "presetLowPower", endUseKey: "portfolio", values: {{ ...baseScenario, electricityMultiplier: 82 }} }},
-      {{ key: "highShipping", labelKey: "presetHighShipping", endUseKey: "portfolio", values: {{ ...baseScenario, shippingCost: 28, routeMultiplier: 1.15 }} }},
-      {{ key: "optimistic2030", labelKey: "preset2030", endUseKey: "portfolio", values: {{ ...baseScenario, electricityMultiplier: 78, electrolyserKwh: 47, shippingCost: 15, routeMultiplier: 1.05 }} }},
-      {{ key: "h2Cracking", labelKey: "presetCracking", endUseKey: "hydrogenCracking", values: {{ ...baseScenario, crackingCost: 1.8, electrolyserKwh: 50 }} }}
-    ];
     const scenarioDefs = [
       {{ key: "electricityMultiplier", labelKey: "scenarioElectricity", unitKey: "scenarioElectricityUnit", min: 50, max: 160, step: 1 }},
-      {{ key: "shippingCost", labelKey: "scenarioShipping", unitKey: "scenarioShippingUnit", min: 5, max: 45, step: 1 }},
+      {{ key: "carbonPrice", labelKey: "scenarioCarbonPrice", unitKey: "scenarioCarbonPriceUnit", min: 0, max: 250, step: 5 }},
       {{ key: "electrolyserKwh", labelKey: "scenarioEfficiency", unitKey: "scenarioEfficiencyUnit", min: 42, max: 65, step: 0.5 }},
-      {{ key: "routeMultiplier", labelKey: "scenarioRoute", unitKey: "scenarioRouteUnit", min: 1, max: 1.4, step: 0.01 }},
-      {{ key: "crackingCost", labelKey: "scenarioCracking", unitKey: "scenarioCrackingUnit", min: 0, max: 3, step: 0.05 }}
+      {{ key: "powerBenchmark", labelKey: "scenarioPowerBenchmark", unitKey: "scenarioPowerBenchmarkUnit", min: 60, max: 280, step: 5 }},
+      {{ key: "shippingCost", labelKey: "scenarioShipping", unitKey: "scenarioShippingUnit", min: 5, max: 45, step: 1 }}
     ];
     const endUseScenarios = [
       {{
@@ -2088,7 +2219,7 @@ def write_dashboard_html(
     const modeDefs = {{
       "all": {{
         title: "All green ammonia corridors",
-        subtitle: "Delivered cost, shipping distance and composite feasibility score",
+        subtitle: "Delivered cost, commodity premium and power-parity gap",
         label: "All corridors"
       }},
       "low-cost": {{
@@ -2158,8 +2289,8 @@ def write_dashboard_html(
         brand: "Energy Trade GIS Screening",
         language: "Language",
         compact: "Compact",
-        lowestCost: "Lowest delivered cost",
-        topFeasibility: "Top feasibility",
+        lowestCost: "Lowest green premium",
+        topFeasibility: "Smallest power gap",
         corridorMode: "Corridor mode",
         allVisible: "All visible corridors",
         selectedOnly: "Selected corridor only",
@@ -2179,7 +2310,6 @@ def write_dashboard_html(
         corridors: "Trade corridors",
         selected: "Selected corridor",
         model: "Scoring model",
-        costRanking: "Cost ranking",
         assumptions: "Cost assumptions",
         scenario: "Scenario sensitivity",
         corridorWord: "corridor",
@@ -2187,10 +2317,10 @@ def write_dashboard_html(
         otherValue: "selection + sources",
         settings: "Display settings",
         advancedScoring: "Advanced scoring",
-        insight: "Insight summary",
-        insightValue: "screening view",
-        lowestCostRoute: "Lowest-cost route",
-        topScoreRoute: "Top feasibility route",
+        insight: "Feasibility thesis",
+        insightValue: "carrier view",
+        lowestCostRoute: "Lowest green-premium route",
+        topScoreRoute: "Top carrier-viability route",
         mainCostDriver: "Main cost driver",
         keyRisk: "Key risk",
         dataSignal: "Live data signal",
@@ -2206,15 +2336,15 @@ def write_dashboard_html(
         home: "Home",
         analysis: "Analysis",
         legend: "Legend",
-        lowerScore: "Lower score",
-        higherScore: "Higher score",
+        lowerScore: "Farther from parity",
+        higherScore: "Closer to parity",
         exportNodes: "Export nodes",
         importNodes: "Import nodes",
-        routeLegend: "Trade routes colored by feasibility score",
+        routeLegend: "Trade routes colored by proximity to parity",
         coordsDefault: "Hover map for coordinates",
         lat: "Lat",
         lon: "Lon",
-        sourceReadout: "Fallback dataset blended with live World Bank WDI proxies when available",
+        sourceReadout: "Fallback dataset blended with live World Bank WDI proxies and disclosed benchmark sources",
         factors: "factors",
         weights: "weights",
         shown: "shown",
@@ -2223,7 +2353,7 @@ def write_dashboard_html(
         distance: "Distance",
         deliveredCost: "Delivered cost",
         h2Equivalent: "H2 equivalent",
-        score: "Score",
+        score: "Parity status",
         endUse: "End-use",
         routeOnly: "Route only",
         costDetail: "Cost detail",
@@ -2240,13 +2370,53 @@ def write_dashboard_html(
         routeConfidence: "Route confidence",
         source: "Source",
         deliveredCostBreakdown: "Delivered cost breakdown",
+        benchmarkComparison: "Benchmark comparison",
+        ammoniaCommodityParity: "Ammonia commodity parity",
+        powerUseParity: "Power-use parity",
+        endUseViability: "End-use viability",
+        greenDelivered: "Green NH3 delivered",
+        greyAmmonia: "Grey NH3 benchmark",
+        carbonAdjustedGrey: "Carbon-adjusted grey NH3",
+        blueAmmonia: "Blue NH3 benchmark",
+        greenPremiumVsGrey: "Premium vs grey",
+        greenPremiumVsCarbonAdjustedGrey: "Premium vs carbon-adjusted grey",
+        greenPremiumVsBlue: "Premium vs blue",
+        requiredCarbonPrice: "Carbon price for grey parity",
+        ammoniaPowerCost: "NH3-to-power cost",
+        cleanFirmPower: "Clean firm power benchmark",
+        lngPower: "LNG-to-power benchmark",
+        powerParityGap: "Gap vs clean firm",
+        powerGapVsLng: "Gap vs LNG-to-power",
+        breakEvenDeliveredNh3: "Break-even delivered NH3 for power parity",
+        breakEvenPowerPricePower: "Break-even renewable power price for power parity",
+        breakEvenPowerPriceGrey: "Break-even renewable power price for carbon-adjusted grey NH3 parity",
+        bestFitEndUse: "Best-fit end-use",
+        fertiliserViability: "Fertiliser / chemicals",
+        marineFuelViability: "Marine fuel",
+        powerGenerationViability: "Power generation",
+        hydrogenCarrierViability: "Hydrogen carrier",
+        benchmarkMethodNote: "Benchmark rows compare delivered green ammonia with conventional ammonia and with an implied ammonia-to-power cost. They are screening proxies, not price forecasts.",
+        conclusionStatus: "Conclusion",
+        competitiveStatus: "Competitive",
+        nearParityStatus: "Near parity",
+        premiumMarketStatus: "Premium market",
+        notCompetitiveStatus: "Not yet competitive",
+        statusCompetitiveNote: "At least one core benchmark is at or below parity under this scenario.",
+        statusNearParityNote: "The route is not fully at parity, but the gap is small enough to discuss credible policy or technology pathways.",
+        statusPremiumNote: "The route is better framed as a green-premium market, early offtake case, or policy-supported option.",
+        statusNotCompetitiveNote: "The route remains far from commodity or power parity under this scenario.",
+        coreCriteriaItems: [
+          "Commodity parity: delivered green ammonia compared with grey, blue, and carbon-adjusted grey ammonia.",
+          "Power parity: delivered green ammonia converted into USD/MWh and compared with LNG-to-power and clean-firm power benchmarks.",
+          "Cost structure: H2 input, synthesis, storage/loading, shipping, and import terminal components.",
+          "Evidence quality: representative maritime route assumptions plus disclosed benchmark and fallback datasets."
+        ],
         feasibilityComponents: "Feasibility score components",
-        scoreArchitecture: "Score architecture",
+        scoreArchitecture: "Route-readiness score architecture",
         componentScores: "Component scores",
         economicScore: "Economic",
         readinessScore: "Readiness",
         strategicScore: "Strategic",
-        costRankingTitle: "Delivered cost ranking",
         h2Input: "H2 input",
         haberBosch: "Haber-Bosch",
         storageLoading: "Storage/loading",
@@ -2273,13 +2443,20 @@ def write_dashboard_html(
         scenarioRouteUnit: "extra multiplier over corridor route proxy",
         scenarioCracking: "Cracking cost",
         scenarioCrackingUnit: "USD/kgH2 added after import",
+        scenarioCarbonPrice: "Carbon price",
+        scenarioCarbonPriceUnit: "USD/tCO2 applied to grey ammonia",
+        scenarioGreyNh3: "Grey ammonia benchmark",
+        scenarioGreyNh3Unit: "USD/tNH3 delivered",
+        scenarioPowerEfficiency: "NH3 power efficiency",
+        scenarioPowerEfficiencyUnit: "net electric efficiency",
+        scenarioPowerBenchmark: "Clean firm power benchmark",
+        scenarioPowerBenchmarkUnit: "USD/MWh",
+        scenarioGenerationOm: "NH3 power O&M",
+        scenarioGenerationOmUnit: "USD/MWh",
+        scenarioNoxAdder: "NOx / retrofit adder",
+        scenarioNoxAdderUnit: "USD/MWh",
         scenarioReset: "Reset",
-        scenarioNote: "Sliders recalculate delivered cost, H2-equivalent cost, cracking cost and cost-dependent feasibility scores in the browser. They do not overwrite the source dataset.",
-        presetBase: "Base case",
-        presetLowPower: "Low-cost power",
-        presetHighShipping: "High shipping",
-        preset2030: "2030 optimistic",
-        presetCracking: "H2 cracking",
+        scenarioNote: "These five controls drive the headline conclusion: delivered green ammonia cost, commodity premium, carbon-price parity and ammonia-to-power gap. Detailed engineering assumptions remain documented under Other.",
         screeningRange: "Screening range",
         confidence: "Confidence",
         dataStatus: "Data signal",
@@ -2325,11 +2502,12 @@ def write_dashboard_html(
           "Online World Bank WDI indicators are used as national screening proxies; they do not replace project-specific due diligence.",
           "Representative sea-route distances are loaded from data/real_shipping_routes.csv when available; AIS-derived maritime routing remains a future extension.",
           "Map trade lines use representative maritime waypoints from data/shipping_route_geometries.json, so Suez, North Sea, Pacific, and Atlantic corridors are drawn as routed sea lanes rather than straight chords.",
+          "Conventional ammonia and import-market power benchmarks are screening reference ranges, disclosed under Sources, and should be replaced with current contract or market data for investment-grade work.",
           "Cost assumptions are centralized in src/config.py; the scenario panel applies temporary in-browser sensitivity changes.",
           "This dashboard excludes taxes, EPC contingency, safety zoning, canal fees, port waiting time, vessel boil-off/fuel curves, and hourly renewable profiles."
         ],
         modes: {{
-          "all": {{ label: "All corridors", title: "All green ammonia corridors", subtitle: "Delivered cost, shipping distance and composite feasibility score" }},
+          "all": {{ label: "All corridors", title: "All green ammonia corridors", subtitle: "Delivered cost, commodity premium and power-parity gap" }},
           "low-cost": {{ label: "Low cost", title: "Lower delivered cost corridors", subtitle: "Routes below the current median delivered ammonia cost" }},
           "high-score": {{ label: "High score", title: "High feasibility corridors", subtitle: "Routes with strong blended techno-economic and market readiness" }},
           "asia-demand": {{ label: "Asia demand", title: "Asia demand corridors", subtitle: "Japan, South Korea, coastal China and Singapore import routes" }},
@@ -2354,8 +2532,8 @@ def write_dashboard_html(
         brand: "能源贸易 GIS 筛查",
         language: "语言",
         compact: "收起",
-        lowestCost: "最低到岸成本",
-        topFeasibility: "最高可行性",
+        lowestCost: "最低绿氨溢价",
+        topFeasibility: "最小发电差额",
         corridorMode: "走廊模式",
         allVisible: "显示所有走廊",
         selectedOnly: "仅显示选中走廊",
@@ -2375,7 +2553,6 @@ def write_dashboard_html(
         corridors: "贸易走廊",
         selected: "选中走廊",
         model: "评分模型",
-        costRanking: "成本排名",
         assumptions: "成本假设",
         scenario: "情景敏感性",
         corridorWord: "走廊",
@@ -2383,10 +2560,10 @@ def write_dashboard_html(
         otherValue: "设置与来源",
         settings: "显示设置",
         advancedScoring: "高级评分",
-        insight: "结论摘要",
-        insightValue: "筛查视图",
-        lowestCostRoute: "最低成本路线",
-        topScoreRoute: "最高可行性路线",
+        insight: "可行性论证",
+        insightValue: "能源载体视图",
+        lowestCostRoute: "最低绿氨溢价路线",
+        topScoreRoute: "最高载体可行性路线",
         mainCostDriver: "主要成本驱动",
         keyRisk: "关键风险",
         dataSignal: "实时数据信号",
@@ -2402,15 +2579,15 @@ def write_dashboard_html(
         home: "复位",
         analysis: "分析",
         legend: "图例",
-        lowerScore: "较低评分",
-        higherScore: "较高评分",
+        lowerScore: "距离平价较远",
+        higherScore: "更接近平价",
         exportNodes: "出口节点",
         importNodes: "进口节点",
-        routeLegend: "贸易路线颜色代表可行性评分",
+        routeLegend: "贸易路线颜色代表接近平价程度",
         coordsDefault: "悬停地图查看坐标",
         lat: "纬度",
         lon: "经度",
-        sourceReadout: "后备数据集，并在可用时融合 World Bank WDI 在线代理指标",
+        sourceReadout: "后备数据集，并在可用时融合 World Bank WDI 在线代理指标与已披露基准来源",
         factors: "项指标",
         weights: "项权重",
         shown: "显示",
@@ -2419,7 +2596,7 @@ def write_dashboard_html(
         distance: "距离",
         deliveredCost: "到岸成本",
         h2Equivalent: "氢等价",
-        score: "评分",
+        score: "平价状态",
         endUse: "终端用途",
         routeOnly: "仅此路线",
         costDetail: "成本明细",
@@ -2436,13 +2613,53 @@ def write_dashboard_html(
         routeConfidence: "航线置信度",
         source: "来源",
         deliveredCostBreakdown: "到岸成本拆分",
+        benchmarkComparison: "基准对比",
+        ammoniaCommodityParity: "氨商品平价",
+        powerUseParity: "发电用途平价",
+        endUseViability: "终端用途可行性",
+        greenDelivered: "绿氨到岸成本",
+        greyAmmonia: "灰氨基准",
+        carbonAdjustedGrey: "含碳价灰氨",
+        blueAmmonia: "蓝氨基准",
+        greenPremiumVsGrey: "相对灰氨溢价",
+        greenPremiumVsCarbonAdjustedGrey: "相对含碳价灰氨溢价",
+        greenPremiumVsBlue: "相对蓝氨溢价",
+        requiredCarbonPrice: "灰氨平价所需碳价",
+        ammoniaPowerCost: "氨发电成本",
+        cleanFirmPower: "清洁可调度电力基准",
+        lngPower: "LNG 发电基准",
+        powerParityGap: "相对清洁可调度电力差额",
+        powerGapVsLng: "相对 LNG 发电差额",
+        breakEvenDeliveredNh3: "发电平价所需绿氨到岸成本",
+        breakEvenPowerPricePower: "发电平价所需可再生电价",
+        breakEvenPowerPriceGrey: "含碳价灰氨平价所需可再生电价",
+        bestFitEndUse: "最匹配终端用途",
+        fertiliserViability: "化肥 / 化工",
+        marineFuelViability: "航运燃料",
+        powerGenerationViability: "发电燃料",
+        hydrogenCarrierViability: "氢载体",
+        benchmarkMethodNote: "基准对比将绿氨到岸成本与传统氨、以及由绿氨折算的发电成本进行比较。这些是筛查代理值，不是价格预测。",
+        conclusionStatus: "结论",
+        competitiveStatus: "具竞争力",
+        nearParityStatus: "接近平价",
+        premiumMarketStatus: "绿色溢价市场",
+        notCompetitiveStatus: "尚不具竞争力",
+        statusCompetitiveNote: "在当前情景下，至少一个核心基准已经达到或低于平价。",
+        statusNearParityNote: "尚未完全平价，但差距已经小到可以讨论政策或技术进步路径。",
+        statusPremiumNote: "更适合表述为绿色溢价市场、早期采购或政策支持选项。",
+        statusNotCompetitiveNote: "在当前情景下，距离商品平价或发电平价仍然较远。",
+        coreCriteriaItems: [
+          "商品平价：绿氨到岸成本与灰氨、蓝氨、含碳价灰氨比较。",
+          "发电平价：将绿氨折算为 USD/MWh，并与 LNG 发电和清洁可调度电力基准比较。",
+          "成本结构：氢输入、合成、储存/装船、海运和进口码头成本拆分。",
+          "证据质量：代表性海运路线假设，以及已披露的基准和后备数据集。"
+        ],
         feasibilityComponents: "可行性评分构成",
-        scoreArchitecture: "评分结构",
+        scoreArchitecture: "路线成熟度评分结构",
         componentScores: "细分指标",
         economicScore: "经济性",
         readinessScore: "成熟度",
         strategicScore: "战略性",
-        costRankingTitle: "到岸成本排名",
         h2Input: "氢输入成本",
         haberBosch: "Haber-Bosch",
         storageLoading: "储存/装船",
@@ -2469,13 +2686,20 @@ def write_dashboard_html(
         scenarioRouteUnit: "在各走廊航线代理倍率上的额外倍率",
         scenarioCracking: "裂解成本",
         scenarioCrackingUnit: "进口后新增 USD/kgH2",
+        scenarioCarbonPrice: "碳价",
+        scenarioCarbonPriceUnit: "USD/tCO2，用于灰氨碳成本",
+        scenarioGreyNh3: "灰氨基准",
+        scenarioGreyNh3Unit: "USD/tNH3 到岸",
+        scenarioPowerEfficiency: "氨发电效率",
+        scenarioPowerEfficiencyUnit: "净发电效率",
+        scenarioPowerBenchmark: "清洁可调度电力基准",
+        scenarioPowerBenchmarkUnit: "USD/MWh",
+        scenarioGenerationOm: "氨发电运维",
+        scenarioGenerationOmUnit: "USD/MWh",
+        scenarioNoxAdder: "NOx / 改造附加项",
+        scenarioNoxAdderUnit: "USD/MWh",
         scenarioReset: "重置",
-        scenarioNote: "滑块会在浏览器端实时重算到岸成本、氢等价成本、裂解后成本和与成本相关的可行性评分，但不会覆盖源数据集。",
-        presetBase: "基准",
-        presetLowPower: "低电价",
-        presetHighShipping: "高海运",
-        preset2030: "2030 乐观",
-        presetCracking: "氢裂解",
+        scenarioNote: "这五个控件决定核心结论：绿氨到岸成本、商品溢价、碳价平价和氨发电差额。更细的工程假设保留在“其他”中说明。",
         screeningRange: "筛查区间",
         confidence: "置信度",
         dataStatus: "数据信号",
@@ -2528,11 +2752,12 @@ def write_dashboard_html(
           "World Bank WDI 在线指标作为国家级筛查代理变量使用，不能替代项目级尽调。",
           "当前优先使用代表性海运路线表；AIS/真实海运路径、港口等待时间和运河费用仍是后续扩展方向。",
           "地图上的贸易线使用 data/shipping_route_geometries.json 中的代表性海运航点，因此苏伊士、北海、太平洋和大西洋路线会按海上通道绘制，而不是两点直连。",
+          "传统氨与进口市场电力基准属于筛查参考范围，已在数据来源中披露；投资级分析应替换为最新合同、现货或项目级市场数据。",
           "成本假设集中在 src/config.py；情景面板用于临时的浏览器端敏感性调整。",
           "本页面未纳入税费、EPC 预备费、安全分区、运河费用、港口等待时间、船舶燃料曲线和小时级可再生出力曲线。"
         ],
         modes: {{
-          "all": {{ label: "全部走廊", title: "全部绿色氨走廊", subtitle: "到岸成本、海运距离与综合可行性评分" }},
+          "all": {{ label: "全部走廊", title: "全部绿色氨走廊", subtitle: "到岸成本、商品溢价与发电平价差额" }},
           "low-cost": {{ label: "低成本", title: "较低到岸成本走廊", subtitle: "低于当前中位数到岸绿氨成本的路线" }},
           "high-score": {{ label: "高评分", title: "高可行性走廊", subtitle: "技术经济和市场成熟度综合表现较强的路线" }},
           "asia-demand": {{ label: "亚洲需求", title: "亚洲需求走廊", subtitle: "日本、韩国、中国沿海和新加坡进口路线" }},
@@ -2660,6 +2885,8 @@ def write_dashboard_html(
           "Curated fallback corridor dataset": "人工整理的后备走廊数据集",
           "Representative shipping route dataset": "代表性海运路线数据集",
           "Representative shipping route geometry": "代表性海运航线几何",
+          "Conventional ammonia benchmark": "传统氨基准",
+          "Import-market power benchmark": "进口市场电力基准",
           "World Bank WDI water stress": "World Bank WDI 水压力",
           "World Bank WDI renewable electricity output": "World Bank WDI 可再生电力产出",
           "World Bank WDI GDP current US$": "World Bank WDI 现价 GDP",
@@ -2670,6 +2897,7 @@ def write_dashboard_html(
           "local fallback": "本地后备数据",
           "local route table": "本地航线表",
           "local waypoint geometry": "本地航点几何",
+          "local benchmark table": "本地基准表",
           "online API + cache": "在线 API 与缓存",
           "screening assumption": "筛查假设"
         }},
@@ -2691,6 +2919,15 @@ def write_dashboard_html(
           "sea-lane passages": "海上通道",
           "canal/strait routing": "运河 / 海峡路径",
           "dateline-safe polyline geometry": "跨日期变更线安全折线几何",
+          "grey ammonia delivered benchmark": "灰氨到岸基准",
+          "blue ammonia delivered benchmark": "蓝氨到岸基准",
+          "grey ammonia carbon intensity": "灰氨碳强度",
+          "benchmark source note": "基准来源说明",
+          "wholesale power benchmark": "批发电价基准",
+          "industrial power benchmark": "工业电价基准",
+          "LNG-to-power benchmark": "LNG 发电基准",
+          "clean-firm power benchmark": "清洁可调度电力基准",
+          "carbon price proxy": "碳价代理值",
           "exporter water-stress proxy": "出口端水压力代理指标",
           "exporter renewable-deployment proxy": "出口端可再生部署代理指标",
           "importer market-size proxy": "进口端市场规模代理指标",
@@ -2702,6 +2939,7 @@ def write_dashboard_html(
           "代表性海运路线是人工整理的筛查估算，尚不代表实时 AIS 轨迹或商业运价。",
           "地图折线以代表性海运航点展示更真实的路径形状，但不是导航海图。",
           "航线倍率仅作为 Haversine 距离的诊断指标保留，不能替代逐条航线的海运尽调。",
+          "传统氨与电力市场基准是用于平价分析的筛查代理值，不是远期价格预测。",
           "港口成熟度、项目电价和政策评分在被专门数据集替换前仍属于人工整理假设。"
         ],
         weightsCopy: {{
@@ -2741,7 +2979,6 @@ def write_dashboard_html(
     const sourceList = document.querySelector("#sourceList");
     const lineageTable = document.querySelector("#lineageTable");
     const assumptionTable = document.querySelector("#assumptionTable");
-    const costRanking = document.querySelector("#costRanking");
     const floatingTitle = document.querySelector("#floatingTitle");
     const floatingSubtitle = document.querySelector("#floatingSubtitle");
     const sidebarToggle = document.querySelector("#sidebarToggle");
@@ -2778,6 +3015,18 @@ def write_dashboard_html(
 
     function formatUsd(value, decimals = 0) {{
       return `$${{formatNumber(value, decimals)}}`;
+    }}
+
+    function formatSignedUsd(value, decimals = 0) {{
+      const number = Number(value || 0);
+      const sign = number > 0 ? "+" : number < 0 ? "-" : "";
+      return `${{sign}}${{formatUsd(Math.abs(number), decimals)}}`;
+    }}
+
+    function formatSignedNumber(value, decimals = 0) {{
+      const number = Number(value || 0);
+      const sign = number > 0 ? "+" : "";
+      return `${{sign}}${{formatNumber(number, decimals)}}`;
     }}
 
     function activeCopy() {{
@@ -2825,6 +3074,18 @@ def write_dashboard_html(
         .filter(Boolean)
         .map(item => dictionary[item.toLowerCase()] || item)
         .join("；");
+    }}
+
+    function localizedBestFitEndUse(value) {{
+      const raw = String(value ?? "");
+      if (currentLanguage !== "zh") return raw;
+      const map = {{
+        "Fertiliser / chemicals": activeCopy().fertiliserViability,
+        "Marine fuel": activeCopy().marineFuelViability,
+        "Power generation": activeCopy().powerGenerationViability,
+        "Hydrogen carrier": activeCopy().hydrogenCarrierViability
+      }};
+      return map[raw] || localizedEndUse(raw);
     }}
 
     function localizedDataBasis(value) {{
@@ -2888,6 +3149,18 @@ def write_dashboard_html(
       if (raw.startsWith("Corridor selection context:")) return `走廊选择背景：IRENA 将欧洲与北非和中东、澳大利亚与亚洲市场置于全球氢贸易框架中：${{raw.slice(raw.lastIndexOf("https://"))}}`;
       if (raw.startsWith("Trade context:")) return raw.replace("Trade context:", "贸易背景：").replace("IEA notes ammonia dominates announced low-emissions hydrogen trade projects and Europe is a major target import market", "IEA 指出，已宣布的低排放氢贸易项目中氨占主导，且欧洲是重要目标进口市场");
       if (raw.startsWith("Singapore ammonia hub context:")) return raw.replace("Singapore ammonia hub context:", "新加坡氨枢纽背景：").replace("EMA and MPA are studying imported low- or zero-carbon ammonia for power generation and bunkering", "EMA 与 MPA 正研究进口低碳或零碳氨用于发电和加注");
+      if (raw.startsWith("Conventional ammonia benchmark:")) return raw
+        .replace("Conventional ammonia benchmark:", "传统氨基准：")
+        .replace("(screening proxy)", "（筛查代理值）")
+        .replace("Source:", "来源：")
+        .replace("screening benchmark", "筛查基准")
+        .replace("replace with current market data for diligence", "尽调阶段应替换为当前市场数据");
+      if (raw.startsWith("Import-market power benchmark:")) return raw
+        .replace("Import-market power benchmark:", "进口市场电力基准：")
+        .replace("(screening proxy)", "（筛查代理值）")
+        .replace("Source:", "来源：")
+        .replace("screening benchmark", "筛查基准")
+        .replace("replace with current market data for diligence", "尽调阶段应替换为当前市场数据");
       if (raw.startsWith("World Bank Indicators API:")) return raw.replace("World Bank Indicators API:", "World Bank 指标 API：");
       if (raw.startsWith("ER.H2O.FWST.ZS water stress:")) return raw.replace("ER.H2O.FWST.ZS water stress:", "ER.H2O.FWST.ZS 水压力：");
       if (raw.startsWith("EG.ELC.RNEW.ZS renewable electricity output:")) return raw.replace("EG.ELC.RNEW.ZS renewable electricity output:", "EG.ELC.RNEW.ZS 可再生电力产出：");
@@ -2986,6 +3259,98 @@ def write_dashboard_html(
       const h2EquivalentCost = deliveredCost / h2KgPerTonne;
       const h2AfterCracking = h2EquivalentCost + Number(scenarioState.crackingCost || 0);
       const uncertainty = screeningUncertainty(corridor, deliveredCost, effectiveDistanceKm);
+      const commodity = corridor.commodityBenchmarks || {{}};
+      const power = corridor.powerBenchmarks || {{}};
+      const components = corridor.components || {{}};
+      const greyBase = Number(commodity.greyNh3Delivered || 430);
+      const blueBase = Number(commodity.blueNh3Delivered || 610);
+      const defaultGrey = 430;
+      const greyNh3Benchmark = Math.max(0, greyBase + (Number(scenarioState.greyNh3Cost || defaultGrey) - defaultGrey));
+      const blueNh3Benchmark = Math.max(0, blueBase + (Number(scenarioState.greyNh3Cost || defaultGrey) - defaultGrey));
+      const carbonBase = Number(power.marketCarbonPrice || assumptions.defaultCarbonPriceUsdPerTco2 || 100);
+      const defaultCarbon = Number(assumptions.defaultCarbonPriceUsdPerTco2 || 100);
+      const carbonPrice = Math.max(0, carbonBase + (Number(scenarioState.carbonPrice || defaultCarbon) - defaultCarbon));
+      const greyCarbonIntensity = Number(commodity.greyCarbonIntensity || 2.4);
+      const carbonAdjustedGrey = greyNh3Benchmark + carbonPrice * greyCarbonIntensity;
+      const greenPremiumVsGrey = deliveredCost - greyNh3Benchmark;
+      const greenPremiumVsCarbonAdjustedGrey = deliveredCost - carbonAdjustedGrey;
+      const greenPremiumVsBlue = deliveredCost - blueNh3Benchmark;
+      const carbonPriceRequiredForGreyParity = Math.max(greenPremiumVsGrey / Math.max(greyCarbonIntensity, 0.01), 0);
+      const powerEfficiency = Number(scenarioState.powerEfficiency || assumptions.ammoniaPowerGenerationEfficiency || 0.42);
+      const nh3LhvMwhPerTonne = Number(assumptions.nh3LhvMwhPerTonne || 5.17);
+      const mwhElectricPerTonne = Math.max(nh3LhvMwhPerTonne * powerEfficiency, 0.01);
+      const defaultPowerBenchmark = 165;
+      const cleanFirmPowerBase = Number(power.cleanFirmPower || defaultPowerBenchmark);
+      const cleanFirmPower = Math.max(0, cleanFirmPowerBase + (Number(scenarioState.powerBenchmark || defaultPowerBenchmark) - defaultPowerBenchmark));
+      const lngPower = Number(power.lngPower || 115);
+      const generationOm = Number(scenarioState.generationOm || assumptions.ammoniaPowerVariableOmUsdPerMwh || 0);
+      const noxAdder = Number(scenarioState.noxAdder || assumptions.ammoniaPowerNoxRetrofitAdderUsdPerMwh || 0);
+      const generationAdder = generationOm + noxAdder;
+      const ammoniaPowerCost = deliveredCost / mwhElectricPerTonne + generationAdder;
+      const powerGapVsCleanFirm = ammoniaPowerCost - cleanFirmPower;
+      const powerGapVsLng = ammoniaPowerCost - lngPower;
+      const breakEvenDeliveredNh3ForPowerParity = Math.max((cleanFirmPower - generationAdder) * mwhElectricPerTonne, 0);
+      const breakEvenElectricityPrice = (targetDeliveredCost) => {{
+        const capexPlusOm = electrolyserCapexContribution(electrolyserKwh) + Number(assumptions.waterAndOmUsdPerKgH2 || 0);
+        const nonElectricCost = h2KgPerTonne * capexPlusOm + haberBosch + storageLoading + shipping + importTerminal;
+        const targetElectricComponent = (Number(targetDeliveredCost || 0) - nonElectricCost) / h2KgPerTonne;
+        return Math.max((targetElectricComponent * 1000) / Math.max(electrolyserKwh, 0.01), 0);
+      }};
+      const breakEvenPowerPriceForGreyParity = breakEvenElectricityPrice(carbonAdjustedGrey);
+      const breakEvenPowerPriceForPowerParity = breakEvenElectricityPrice(breakEvenDeliveredNh3ForPowerParity);
+      const commodityCompetitivenessScore = inverseLinearScore(
+        greenPremiumVsCarbonAdjustedGrey,
+        assumptions.greenPremiumScoreBestUsdPerTonneNh3 || -50,
+        assumptions.greenPremiumScoreWorstUsdPerTonneNh3 || 500
+      );
+      const powerCompetitivenessScore = inverseLinearScore(
+        powerGapVsCleanFirm,
+        assumptions.powerGapScoreBestUsdPerMwh || -20,
+        assumptions.powerGapScoreWorstUsdPerMwh || 260
+      );
+      const crackedHydrogenScore = inverseLinearScore(h2AfterCracking, 3.0, 7.0);
+      const fertiliserViabilityScore = clamp(
+        0.55 * commodityCompetitivenessScore
+        + 0.25 * Number(components.demandMarket || 0)
+        + 0.20 * Number(components.portReadiness || 0),
+        0,
+        100
+      );
+      const marineFuelViabilityScore = clamp(
+        0.45 * commodityCompetitivenessScore
+        + 0.25 * Number(components.portReadiness || 0)
+        + 0.30 * Number(components.policyInfrastructure || 0),
+        0,
+        100
+      );
+      const powerGenerationViabilityScore = clamp(
+        0.60 * powerCompetitivenessScore
+        + 0.25 * Number(components.policyInfrastructure || 0)
+        + 0.15 * Number(components.demandMarket || 0),
+        0,
+        100
+      );
+      const hydrogenCarrierViabilityScore = clamp(
+        0.60 * crackedHydrogenScore
+        + 0.25 * Number(components.policyInfrastructure || 0)
+        + 0.15 * Number(components.demandMarket || 0),
+        0,
+        100
+      );
+      const endUseScores = {{
+        "Fertiliser / chemicals": fertiliserViabilityScore,
+        "Marine fuel": marineFuelViabilityScore,
+        "Power generation": powerGenerationViabilityScore,
+        "Hydrogen carrier": hydrogenCarrierViabilityScore
+      }};
+      const bestFitEndUse = Object.entries(endUseScores).sort((a, b) => b[1] - a[1])[0]?.[0] || "Fertiliser / chemicals";
+      const energyCarrierViabilityScore = clamp(
+        0.45 * commodityCompetitivenessScore
+        + 0.40 * powerCompetitivenessScore
+        + 0.15 * Number(components.policyInfrastructure || 0),
+        0,
+        100
+      );
 
       return {{
         electricityPrice,
@@ -3002,6 +3367,37 @@ def write_dashboard_html(
         confidence: uncertainty <= 0.12 ? "High" : uncertainty <= 0.18 ? "Medium" : "Low",
         h2EquivalentCost,
         h2AfterCracking,
+        carbonPrice,
+        greyNh3Benchmark,
+        blueNh3Benchmark,
+        carbonAdjustedGrey,
+        greyCarbonIntensity,
+        greenPremiumVsGrey,
+        greenPremiumVsCarbonAdjustedGrey,
+        greenPremiumVsBlue,
+        carbonPriceRequiredForGreyParity,
+        powerEfficiency,
+        nh3LhvMwhPerTonne,
+        mwhElectricPerTonne,
+        cleanFirmPower,
+        lngPower,
+        generationOm,
+        noxAdder,
+        generationAdder,
+        ammoniaPowerCost,
+        powerGapVsCleanFirm,
+        powerGapVsLng,
+        breakEvenDeliveredNh3ForPowerParity,
+        breakEvenPowerPriceForGreyParity,
+        breakEvenPowerPriceForPowerParity,
+        commodityCompetitivenessScore,
+        powerCompetitivenessScore,
+        fertiliserViabilityScore,
+        marineFuelViabilityScore,
+        powerGenerationViabilityScore,
+        hydrogenCarrierViabilityScore,
+        energyCarrierViabilityScore,
+        bestFitEndUse,
         costs: {{
           h2Input,
           haberBosch,
@@ -3130,27 +3526,25 @@ def write_dashboard_html(
         && scenarioDefs.every(def => Math.abs(Number(scenarioState[def.key]) - Number(baseScenario[def.key])) < 0.0001);
     }}
 
-    function isScenarioPresetActive(preset) {{
-      return endUseScenario === (preset.endUseKey || "portfolio")
-        && scenarioDefs.every(def => Math.abs(Number(scenarioState[def.key]) - Number(preset.values[def.key])) < 0.0001);
-    }}
-
     function scenarioDisplayValue(key, value) {{
       if (key === "electricityMultiplier") return `${{formatNumber(value, 0)}}%`;
       if (key === "shippingCost") return formatUsd(value, 0);
       if (key === "electrolyserKwh") return formatNumber(value, 1);
       if (key === "routeMultiplier") return `${{formatNumber(value, 2)}}x`;
       if (key === "crackingCost") return formatUsd(value, 2);
+      if (key === "carbonPrice") return formatUsd(value, 0);
+      if (key === "greyNh3Cost") return formatUsd(value, 0);
+      if (key === "powerEfficiency") return `${{formatNumber(Number(value || 0) * 100, 0)}}%`;
+      if (key === "powerBenchmark") return formatUsd(value, 0);
+      if (key === "generationOm") return formatUsd(value, 0);
+      if (key === "noxAdder") return formatUsd(value, 0);
       return formatNumber(value, 1);
     }}
 
     function updateScenarioPanelValue() {{
-      const activePreset = scenarioPresets.find(preset => isScenarioPresetActive(preset));
       document.querySelector("#scenarioPanelValue").textContent = isScenarioBaseCase()
         ? activeCopy().baseCase
-        : activePreset
-          ? activeCopy()[activePreset.labelKey]
-          : activeCopy().adjusted;
+        : activeCopy().adjusted;
     }}
 
     /*
@@ -3179,10 +3573,10 @@ def write_dashboard_html(
     }}
 
     /*
-      Cost ranking uses a separate color ramp from the feasibility-score map:
+      Corridor cost bars use a separate color ramp from the feasibility-score map:
       low delivered cost is green/teal, while high delivered cost moves toward
-      amber-red. This makes the bar chart read as a cost magnitude chart rather
-      than another score chart.
+      amber-red. This makes the embedded bars read as cost magnitude rather
+      than as another score.
     */
     function costColorByRelative(relative, alpha = 0.92) {{
       const value = clamp(Number(relative || 0), 0, 1);
@@ -3209,7 +3603,7 @@ def write_dashboard_html(
       payload stores the component scores, while the UI owns the current slider
       weights. This keeps sensitivity-style interaction client-side and fast.
     */
-    function scoreCorridor(corridor) {{
+    function routeReadinessScore(corridor) {{
       const components = scenarioComponents(corridor);
       const totalWeight = Object.values(weightState).reduce((sum, value) => sum + Number(value || 0), 0) || 1;
       const weighted = weights.reduce((sum, weight) => {{
@@ -3217,6 +3611,34 @@ def write_dashboard_html(
         return sum + component * Number(weightState[weight.key] || 0);
       }}, 0);
       return Math.round((weighted / totalWeight) * 10) / 10;
+    }}
+
+    function coreParityScore(corridor) {{
+      const scenario = scenarioCost(corridor);
+      return Math.round((
+        0.56 * Number(scenario.commodityCompetitivenessScore || 0)
+        + 0.44 * Number(scenario.powerCompetitivenessScore || 0)
+      ) * 10) / 10;
+    }}
+
+    function scoreCorridor(corridor) {{
+      return coreParityScore(corridor);
+    }}
+
+    function parityStatus(corridor) {{
+      const scenario = scenarioCost(corridor);
+      const commodityGap = Number(scenario.greenPremiumVsCarbonAdjustedGrey || 0);
+      const powerGap = Number(scenario.powerGapVsCleanFirm || 0);
+      if (commodityGap <= 0 || powerGap <= 0) {{
+        return {{ key: "competitive", label: activeCopy().competitiveStatus, note: activeCopy().statusCompetitiveNote, tone: "good" }};
+      }}
+      if (commodityGap <= 100 || powerGap <= 75) {{
+        return {{ key: "near", label: activeCopy().nearParityStatus, note: activeCopy().statusNearParityNote, tone: "near" }};
+      }}
+      if (commodityGap <= 260 || powerGap <= 180) {{
+        return {{ key: "premium", label: activeCopy().premiumMarketStatus, note: activeCopy().statusPremiumNote, tone: "watch" }};
+      }}
+      return {{ key: "notCompetitive", label: activeCopy().notCompetitiveStatus, note: activeCopy().statusNotCompetitiveNote, tone: "risk" }};
     }}
 
     function modeMatches(corridor) {{
@@ -3230,11 +3652,7 @@ def write_dashboard_html(
       return corridors
         .filter(corridor => !onlyActiveMode || modeMatches(corridor))
         .slice()
-        .sort((a, b) => {{
-          const scoreDelta = scoreCorridor(b) - scoreCorridor(a);
-          if (Math.abs(scoreDelta) > 0.001) return scoreDelta;
-          return scenarioCost(a).deliveredCost - scenarioCost(b).deliveredCost;
-        }});
+        .sort((a, b) => scenarioCost(a).deliveredCost - scenarioCost(b).deliveredCost);
     }}
 
     function ensureSelectedCorridor() {{
@@ -3264,14 +3682,14 @@ def write_dashboard_html(
     function popupHtml(corridor) {{
       const text = activeCopy();
       const scenario = scenarioCost(corridor);
-      const score = scoreCorridor(corridor);
+      const status = parityStatus(corridor);
       return [
         `<b>${{escapeHtml(localizedCorridorName(corridor))}}</b>`,
         `${{text.distance}}: ${{formatNumber(scenario.effectiveDistanceKm, 0)}} km`,
         `${{text.deliveredCost}}: ${{formatUsd(scenario.deliveredCost, 0)}}/tNH3`,
-        `${{text.h2Equivalent}}: ${{formatUsd(scenario.h2EquivalentCost, 2)}}/kgH2-eq`,
-        `${{text.score}}: ${{score.toFixed(1)}}/100 (${{escapeHtml(localizedBand(score))}})`,
-        `${{text.endUse}}: ${{escapeHtml(localizedEndUse(corridor.mainEndUse))}}`
+        `${{text.greenPremiumVsCarbonAdjustedGrey}}: ${{formatSignedUsd(scenario.greenPremiumVsCarbonAdjustedGrey, 0)}}/tNH3`,
+        `${{text.ammoniaPowerCost}}: ${{formatUsd(scenario.ammoniaPowerCost, 0)}}/MWh`,
+        `${{text.score}}: ${{escapeHtml(status.label)}}`
       ].join("<br>");
     }}
 
@@ -3496,50 +3914,16 @@ def write_dashboard_html(
     }}
 
     function renderCriteria() {{
-      criteriaList.replaceChildren(...weights.map(weight => {{
-        const localized = localizedWeight(weight);
+      const text = activeCopy();
+      criteriaList.replaceChildren(...(text.coreCriteriaItems || []).map(note => {{
         const item = document.createElement("li");
-        item.innerHTML = `<strong>${{escapeHtml(localized.label)}}</strong>: ${{escapeHtml(localized.description)}}`;
+        item.textContent = note;
         return item;
       }}));
     }}
 
     function renderScenarioControls() {{
       const text = activeCopy();
-      const activeEndUse = activeEndUseScenario();
-      const endUseControl = document.createElement("label");
-      endUseControl.className = "end-use-control";
-      endUseControl.innerHTML = `
-        <span>
-          <strong>${{escapeHtml(text.endUseScenario)}}</strong>
-          <small>${{escapeHtml(text[activeEndUse.noteKey] || "")}}</small>
-        </span>
-        <select id="endUseSelect" aria-label="${{escapeHtml(text.endUseScenario)}}">
-          ${{endUseScenarios.map(item => `<option value="${{escapeHtml(item.key)}}" ${{item.key === endUseScenario ? "selected" : ""}}>${{escapeHtml(text[item.labelKey])}}</option>`).join("")}}
-        </select>
-      `;
-      endUseControl.querySelector("select").addEventListener("change", event => {{
-        endUseScenario = event.target.value;
-        renderScenarioControls();
-        refreshAll(true);
-      }});
-
-      const presetRow = document.createElement("div");
-      presetRow.className = "scenario-presets";
-      presetRow.innerHTML = scenarioPresets.map(preset => `
-        <button type="button" data-preset="${{escapeHtml(preset.key)}}" class="${{isScenarioPresetActive(preset) ? "active" : ""}}">${{escapeHtml(text[preset.labelKey])}}</button>
-      `).join("");
-      presetRow.querySelectorAll("[data-preset]").forEach(button => {{
-        button.addEventListener("click", () => {{
-          const preset = scenarioPresets.find(item => item.key === button.dataset.preset);
-          if (!preset) return;
-          endUseScenario = preset.endUseKey || endUseScenario;
-          Object.assign(scenarioState, preset.values);
-          renderScenarioControls();
-          refreshAll(true);
-        }});
-      }});
-
       const rows = scenarioDefs.map(def => {{
         const label = document.createElement("label");
         label.className = "scenario-row";
@@ -3569,19 +3953,20 @@ def write_dashboard_html(
         <button type="button" id="resetScenario">${{escapeHtml(text.scenarioReset)}}</button>
       `;
       footer.querySelector("#resetScenario").addEventListener("click", () => {{
-        scenarioDefs.forEach(def => {{
-          scenarioState[def.key] = baseScenario[def.key];
+        Object.keys(baseScenario).forEach(key => {{
+          scenarioState[key] = baseScenario[key];
         }});
         endUseScenario = assumptions.defaultEndUseScenario || "portfolio";
         renderScenarioControls();
         refreshAll(true);
       }});
 
-      scenarioControls.replaceChildren(endUseControl, presetRow, ...rows, footer);
+      scenarioControls.replaceChildren(...rows, footer);
       updateScenarioPanelValue();
     }}
 
     function renderWeightControls() {{
+      if (!weightControls) return;
       weightControls.replaceChildren(...weights.map(weight => {{
         const localized = localizedWeight(weight);
         const label = document.createElement("label");
@@ -3608,37 +3993,55 @@ def write_dashboard_html(
     }}
 
     function updateBrandMetrics() {{
-      const lowest = corridors.reduce((best, corridor) => {{
+      const lowestPremium = corridors.reduce((best, corridor) => {{
         const scenario = scenarioCost(corridor);
-        return scenario.deliveredCost < best.deliveredCost ? {{ corridor, deliveredCost: scenario.deliveredCost }} : best;
-      }}, {{ corridor: null, deliveredCost: Infinity }});
-      const topScore = corridors.reduce((best, corridor) => {{
-        const score = scoreCorridor(corridor);
-        return score > best.score ? {{ corridor, score }} : best;
-      }}, {{ corridor: null, score: -Infinity }});
-      document.querySelector("#lowestCostValue").textContent = `${{formatUsd(lowest.deliveredCost, 0)}}/tNH3`;
-      document.querySelector("#topFeasibilityValue").textContent = `${{topScore.score.toFixed(1)}}/100`;
+        return scenario.greenPremiumVsCarbonAdjustedGrey < best.greenPremium
+          ? {{ corridor, greenPremium: scenario.greenPremiumVsCarbonAdjustedGrey }}
+          : best;
+      }}, {{ corridor: null, greenPremium: Infinity }});
+      const smallestPowerGap = corridors.reduce((best, corridor) => {{
+        const scenario = scenarioCost(corridor);
+        return scenario.powerGapVsCleanFirm < best.powerGap
+          ? {{ corridor, powerGap: scenario.powerGapVsCleanFirm }}
+          : best;
+      }}, {{ corridor: null, powerGap: Infinity }});
+      document.querySelector("#lowestCostValue").textContent = `${{formatSignedUsd(lowestPremium.greenPremium, 0)}}/tNH3`;
+      document.querySelector("#topFeasibilityValue").textContent = `${{formatSignedUsd(smallestPowerGap.powerGap, 0)}}/MWh`;
     }}
 
     function renderLists() {{
       const text = activeCopy();
       const ranked = rankedCorridors(true);
       const visibleIds = new Set(visibleCorridors().map(corridor => corridor.id));
+      if (!ranked.length) {{
+        corridorList.replaceChildren();
+        document.querySelector("#corridorPanelValue").textContent = `0/0 ${{text.shown}}`;
+        return;
+      }}
+      const deliveredCosts = ranked.map(corridor => Number(scenarioCost(corridor).deliveredCost || 0));
+      const minDeliveredCost = Math.min(...deliveredCosts);
+      const maxDeliveredCost = Math.max(...deliveredCosts);
+      const deliveredCostRange = Math.max(maxDeliveredCost - minDeliveredCost, 1);
       corridorList.replaceChildren(...ranked.map((corridor, index) => {{
         const item = document.createElement("li");
         const button = document.createElement("button");
-        const score = scoreCorridor(corridor);
         const scenario = scenarioCost(corridor);
+        const status = parityStatus(corridor);
+        const relativeCost = (scenario.deliveredCost - minDeliveredCost) / deliveredCostRange;
+        const barWidth = 12 + relativeCost * 88;
         button.type = "button";
         button.className = `corridor-card${{corridor.id === selectedCorridorId ? " active" : ""}}`;
         button.disabled = markerMode !== "all" && !visibleIds.has(corridor.id);
         button.innerHTML = `
           <span class="rank">${{index + 1}}</span>
-          <span>
+          <span class="corridor-card-main">
             <strong>${{escapeHtml(localizedCorridorName(corridor))}}</strong>
-            <span>${{formatUsd(scenario.deliveredCost, 0)}}/tNH3 · ${{formatNumber(scenario.effectiveDistanceKm, 0)}} km</span>
+            <span class="corridor-meta">${{formatUsd(scenario.deliveredCost, 0)}}/tNH3 · ${{formatSignedUsd(scenario.greenPremiumVsCarbonAdjustedGrey, 0)}}/tNH3 · ${{formatSignedUsd(scenario.powerGapVsCleanFirm, 0)}}/MWh</span>
+            <span class="corridor-cost-bar" title="${{formatUsd(scenario.deliveredCost, 0)}}/tNH3">
+              <span style="--value:${{barWidth}}%;--bar-color:${{costColorByRelative(relativeCost, 0.94)}}"></span>
+            </span>
           </span>
-          <span class="corridor-score">${{score.toFixed(0)}}</span>
+          <span class="corridor-score status-badge ${{escapeHtml(status.tone)}}">${{escapeHtml(status.label)}}</span>
         `;
         button.addEventListener("click", () => setSelectedCorridor(corridor.id));
         item.append(button);
@@ -3702,12 +4105,104 @@ def write_dashboard_html(
       }}).join("");
     }}
 
+    function benchmarkRowsHtml(rows, valueFormatter = value => formatUsd(value, 0), useAbsoluteScale = false) {{
+      const scaleMax = Math.max(
+        ...rows.map(row => Math.abs(Number(row.value || 0))),
+        1
+      );
+      return rows.map(row => {{
+        const rawValue = Number(row.value || 0);
+        const width = Math.max(4, Math.min(100, (Math.abs(rawValue) / scaleMax) * 100));
+        const tone = row.tone || (rawValue < 0 ? "negative" : rawValue > 0 ? "positive" : "");
+        return `
+          <div class="benchmark-row ${{escapeHtml(tone)}}">
+            <span>${{escapeHtml(row.label)}}</span>
+            <span class="bar-track"><span class="bar-fill" style="--value:${{width}}%;--bar-color:${{escapeHtml(row.color || "#2f8c8d")}}"></span></span>
+            <strong>${{escapeHtml(valueFormatter(rawValue))}}</strong>
+          </div>
+        `;
+      }}).join("");
+    }}
+
+    function benchmarkComparisonHtml(corridor) {{
+      const text = activeCopy();
+      const scenario = scenarioCost(corridor);
+      const commodityRows = [
+        {{ label: text.greenDelivered, value: scenario.deliveredCost, color: "#2f8c8d", tone: "neutral" }},
+        {{ label: text.greyAmmonia, value: scenario.greyNh3Benchmark, color: "#7b8790", tone: "neutral" }},
+        {{ label: text.carbonAdjustedGrey, value: scenario.carbonAdjustedGrey, color: "#b67918", tone: "neutral" }}
+      ];
+      const powerRows = [
+        {{ label: text.ammoniaPowerCost, value: scenario.ammoniaPowerCost, color: "#2f8c8d", tone: "neutral" }},
+        {{ label: text.cleanFirmPower, value: scenario.cleanFirmPower, color: "#2e7d5b", tone: "neutral" }},
+        {{ label: text.lngPower, value: scenario.lngPower, color: "#b67918", tone: "neutral" }},
+        {{ label: text.powerParityGap, value: scenario.powerGapVsCleanFirm, color: scenario.powerGapVsCleanFirm <= 0 ? "#2e7d5b" : "#b55346" }}
+      ];
+      return `
+        <div class="analysis-card">
+          <h4>${{text.ammoniaCommodityParity}}</h4>
+          <div class="benchmark-list">${{benchmarkRowsHtml(commodityRows, value => `${{formatUsd(value, 0)}}/tNH3`)}}</div>
+          <div class="benchmark-list" style="margin-top:10px;">
+            <div class="benchmark-row neutral">
+              <span>${{escapeHtml(text.greenPremiumVsCarbonAdjustedGrey)}}</span>
+              <span class="bar-track"><span class="bar-fill" style="--value:${{Math.max(4, Math.min(100, Math.abs(scenario.greenPremiumVsCarbonAdjustedGrey) / 500 * 100))}}%;--bar-color:${{scenario.greenPremiumVsCarbonAdjustedGrey <= 0 ? "#2e7d5b" : "#b55346"}}"></span></span>
+              <strong>${{formatSignedUsd(scenario.greenPremiumVsCarbonAdjustedGrey, 0)}}/tNH3</strong>
+            </div>
+            <div class="benchmark-row neutral">
+              <span>${{escapeHtml(text.requiredCarbonPrice)}}</span>
+              <span class="bar-track"><span class="bar-fill" style="--value:${{Math.max(4, Math.min(100, scenario.carbonPriceRequiredForGreyParity / 250 * 100))}}%;--bar-color:#7463a5"></span></span>
+              <strong>${{formatUsd(scenario.carbonPriceRequiredForGreyParity, 0)}}/tCO2</strong>
+            </div>
+          </div>
+          <p class="note">${{escapeHtml(text.benchmarkMethodNote)}}</p>
+        </div>
+        <div class="analysis-card">
+          <h4>${{text.powerUseParity}}</h4>
+          <div class="benchmark-list">${{benchmarkRowsHtml(powerRows, value => `${{formatUsd(value, 0)}}/MWh`)}}</div>
+          <div class="benchmark-list" style="margin-top:10px;">
+            <div class="benchmark-row neutral">
+              <span>${{escapeHtml(text.breakEvenDeliveredNh3)}}</span>
+              <span class="bar-track"><span class="bar-fill" style="--value:${{Math.max(4, Math.min(100, scenario.breakEvenDeliveredNh3ForPowerParity / 1000 * 100))}}%;--bar-color:#5f7f8f"></span></span>
+              <strong>${{formatUsd(scenario.breakEvenDeliveredNh3ForPowerParity, 0)}}/tNH3</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }}
+
+    function endUseMatrixHtml(corridor) {{
+      const text = activeCopy();
+      const scenario = scenarioCost(corridor);
+      const rows = [
+        [text.fertiliserViability, scenario.fertiliserViabilityScore, "#2e7d5b"],
+        [text.marineFuelViability, scenario.marineFuelViabilityScore, "#b67918"],
+        [text.powerGenerationViability, scenario.powerGenerationViabilityScore, "#2f8c8d"],
+        [text.hydrogenCarrierViability, scenario.hydrogenCarrierViabilityScore, "#7463a5"]
+      ];
+      return `
+        <div class="analysis-card">
+          <h4>${{text.endUseViability}}</h4>
+          <div class="end-use-grid">
+            ${{rows.map(([label, value, color]) => `
+              <div class="bar-row">
+                <span>${{escapeHtml(label)}}</span>
+                <span class="bar-track"><span class="bar-fill" style="--value:${{clamp(value, 0, 100)}}%;--bar-color:${{color}}"></span></span>
+                <span>${{formatNumber(value, 0)}}</span>
+              </div>
+            `).join("")}}
+          </div>
+          <p class="note"><strong>${{escapeHtml(text.bestFitEndUse)}}:</strong> ${{escapeHtml(localizedBestFitEndUse(scenario.bestFitEndUse))}}</p>
+        </div>
+      `;
+    }}
+
     function renderSelectedCorridor() {{
       const corridor = selectedCorridor();
       if (!corridor) return;
       const text = activeCopy();
       const score = scoreCorridor(corridor);
       const scenario = scenarioCost(corridor);
+      const status = parityStatus(corridor);
       const route = corridor.shippingRoute || {{}};
       const routeSource = route.sourceUrl
         ? `<a href="${{escapeHtml(route.sourceUrl)}}" target="_blank" rel="noopener noreferrer">${{escapeHtml(localizedRouteSourceName(route.sourceName || route.sourceUrl))}}</a>`
@@ -3721,23 +4216,19 @@ def write_dashboard_html(
       const routeWaypointCount = Array.isArray(corridor.routeWaypoints) ? corridor.routeWaypoints.length : 0;
       selectedCorridorDetail.innerHTML = `
         <h3>${{escapeHtml(localizedCorridorName(corridor))}}</h3>
-        <p><strong>${{score.toFixed(1)}}/100</strong> - ${{escapeHtml(localizedBand(score))}} ${{escapeHtml(text.corridorWord)}}. ${{escapeHtml(localizedCorridorNote(corridor))}}</p>
-        <div class="risk-row">${{riskTags(corridor).map(tag => `<span class="risk-chip ${{escapeHtml(tag.tone)}}">${{escapeHtml(tag.label)}}</span>`).join("")}}</div>
+        <p><strong>${{escapeHtml(status.label)}}</strong> - ${{escapeHtml(status.note)}}</p>
+        <p>${{escapeHtml(localizedCorridorNote(corridor))}}</p>
         <div class="metric-grid">
+          <div class="mini-metric"><strong>${{escapeHtml(status.label)}}</strong><span>${{text.conclusionStatus}}</span></div>
           <div class="mini-metric"><strong>${{formatUsd(scenario.deliveredCost, 0)}}</strong><span>USD/tNH3 ${{text.delivered}}</span></div>
-          <div class="mini-metric"><strong>${{formatUsd(scenario.rangeLow, 0)}}-${{formatUsd(scenario.rangeHigh, 0)}}</strong><span>${{text.screeningRange}}</span></div>
-          <div class="mini-metric"><strong>${{formatUsd(scenario.h2EquivalentCost, 2)}}</strong><span>USD/kgH2 ${{text.h2Equivalent}}</span></div>
+          <div class="mini-metric"><strong>${{formatSignedUsd(scenario.greenPremiumVsCarbonAdjustedGrey, 0)}}</strong><span>${{text.greenPremiumVsCarbonAdjustedGrey}}</span></div>
+          <div class="mini-metric"><strong>${{formatUsd(scenario.carbonPriceRequiredForGreyParity, 0)}}</strong><span>${{text.requiredCarbonPrice}}</span></div>
+          <div class="mini-metric"><strong>${{formatUsd(scenario.ammoniaPowerCost, 0)}}</strong><span>${{text.ammoniaPowerCost}}</span></div>
+          <div class="mini-metric"><strong>${{formatSignedUsd(scenario.powerGapVsCleanFirm, 0)}}</strong><span>${{text.powerParityGap}}</span></div>
+          <div class="mini-metric"><strong>${{formatUsd(scenario.breakEvenPowerPriceForPowerParity, 0)}}</strong><span>${{text.breakEvenPowerPricePower}}</span></div>
           <div class="mini-metric"><strong>${{formatNumber(scenario.effectiveDistanceKm, 0)}} km</strong><span>${{text.distance}}</span></div>
-          <div class="mini-metric"><strong>${{formatNumber(corridor.haversineDistanceKm || corridor.distanceKm, 0)}} km</strong><span>${{text.haversineDistance}}</span></div>
-          <div class="mini-metric"><strong>${{formatNumber(corridor.routeMultiplierDefault, 2)}}x</strong><span>${{text.seaOverHaversine}}</span></div>
-          <div class="mini-metric"><strong>${{formatUsd(scenario.lcoh, 2)}}</strong><span>${{text.lcohLabel}}</span></div>
-          <div class="mini-metric"><strong>${{formatUsd(scenario.electricityPrice, 0)}}</strong><span>${{text.powerPrice}}</span></div>
-          <div class="mini-metric"><strong>${{formatUsd(scenario.h2AfterCracking, 2)}}</strong><span>${{text.afterCracking}}</span></div>
-          <div class="mini-metric"><strong>${{escapeHtml(localizedConfidence(scenario.confidence))}}</strong><span>${{text.confidence}}</span></div>
-          <div class="mini-metric"><strong>${{escapeHtml(localizedOnlineDataStatus(corridor.onlineDataStatus || "fallback only"))}}</strong><span>${{text.dataStatus}}</span></div>
         </div>
         <p><strong>${{text.representativePorts}}:</strong> ${{escapeHtml(localizedPortName(corridor.exportPort))}} ${{escapeHtml(text.portTo)}} ${{escapeHtml(localizedPortName(corridor.importPort))}}</p>
-        <p><strong>${{text.mainEndUse}}:</strong> ${{escapeHtml(localizedEndUse(corridor.mainEndUse))}} · ${{escapeHtml(text[activeEndUseScenario().labelKey] || "")}}</p>
         <p><strong>${{text.shippingBasis}}:</strong> ${{escapeHtml(localizedDataBasis(corridor.shippingDistanceBasis || ""))}}</p>
         <p><strong>${{text.mapGeometry}}:</strong> ${{escapeHtml(localizedDataBasis(corridor.routeGeometryBasis || ""))}} · ${{routeWaypointCount}} ${{escapeHtml(text.waypoints)}}</p>
         <p><strong>${{text.routeAssumption}}:</strong> ${{escapeHtml(routeDetail || corridor.routeMultiplierNote || "")}}</p>
@@ -3751,43 +4242,13 @@ def write_dashboard_html(
       document.querySelector("#copySummary").addEventListener("click", () => downloadText("green-ammonia-corridor-memo.txt", "text/plain;charset=utf-8", memoText()));
 
       analysisPanel.innerHTML = `
+        ${{benchmarkComparisonHtml(corridor)}}
         <div class="analysis-card">
           <h4>${{text.deliveredCostBreakdown}}</h4>
           ${{costStackHtml(corridor)}}
         </div>
-        <div class="analysis-card">
-          <h4>${{text.scoreArchitecture}}</h4>
-          <div class="score-group-list">${{scoreGroupBarsHtml(corridor)}}</div>
-          <h4>${{text.componentScores}}</h4>
-          <div class="bar-list">${{scoreBarsHtml(corridor)}}</div>
-        </div>
       `;
-      document.querySelector("#selectedPanelValue").textContent = `${{score.toFixed(1)}}/100`;
-    }}
-
-    function renderCostRanking() {{
-      const text = activeCopy();
-      const rankedByCost = corridors.slice().sort((a, b) => scenarioCost(a).deliveredCost - scenarioCost(b).deliveredCost);
-      const costs = rankedByCost.map(corridor => Number(scenarioCost(corridor).deliveredCost || 0));
-      const minCost = Math.min(...costs);
-      const maxCost = Math.max(...costs);
-      const costRange = Math.max(maxCost - minCost, 1);
-      costRanking.innerHTML = `
-        <h4>${{text.costRankingTitle}}</h4>
-        <div class="ranking-bars">
-          ${{rankedByCost.map(corridor => {{
-            const scenario = scenarioCost(corridor);
-            const relative = (scenario.deliveredCost - minCost) / costRange;
-            const width = 12 + relative * 88;
-            return `
-            <div class="ranking-row">
-              <span>${{escapeHtml(localizedCorridorName(corridor))}}</span>
-              <span class="bar-track" title="${{formatUsd(scenario.deliveredCost, 0)}}/tNH3"><span class="bar-fill" style="--value:${{width}}%;--bar-color:${{costColorByRelative(relative, 0.94)}}"></span></span>
-              <strong>${{formatUsd(scenario.deliveredCost, 0)}}</strong>
-            </div>
-          `; }}).join("")}}
-        </div>
-      `;
+      document.querySelector("#selectedPanelValue").textContent = status.label;
     }}
 
     function renderAssumptions() {{
@@ -3808,6 +4269,10 @@ def write_dashboard_html(
         [zh ? "海运" : "Shipping", `${{formatUsd(assumptions.shippingUsdPerTonneNh3Per1000km, 1)}}/tNH3 per 1,000 km`],
         [zh ? "进口码头" : "Import terminal", `${{formatUsd(assumptions.importTerminalUsdPerTonneNh3, 0)}}/tNH3`],
         [zh ? "裂解附加成本" : "Cracking add-on", `${{formatUsd(assumptions.crackingUsdPerKgH2, 2)}}/kgH2`],
+        [zh ? "灰氨默认碳价" : "Default carbon price", `${{formatUsd(assumptions.defaultCarbonPriceUsdPerTco2, 0)}}/tCO2`],
+        [zh ? "氨低位热值" : "NH3 lower heating value", `${{formatNumber(assumptions.nh3LhvMwhPerTonne, 2)}} MWh/tNH3`],
+        [zh ? "氨发电效率" : "NH3-to-power efficiency", `${{formatNumber(Number(assumptions.ammoniaPowerGenerationEfficiency || 0) * 100, 0)}}%`],
+        [zh ? "氨发电运维 / NOx 附加项" : "NH3 power O&M / NOx adder", `${{formatUsd(assumptions.ammoniaPowerVariableOmUsdPerMwh, 0)}} + ${{formatUsd(assumptions.ammoniaPowerNoxRetrofitAdderUsdPerMwh, 0)}}/MWh`],
         [zh ? "航线倍率" : "Route multipliers", zh ? "按走廊设置 + 情景滑块" : "corridor-specific + scenario slider"]
       ];
       assumptionTable.innerHTML = rows.map(([label, value]) => `<tr><td>${{escapeHtml(label)}}</td><td>${{escapeHtml(value)}}</td></tr>`).join("");
@@ -3909,14 +4374,14 @@ def write_dashboard_html(
       document.querySelector("#corridorPanelTitle").textContent = text.corridors;
       document.querySelector("#selectedPanelTitle").textContent = text.selected;
       document.querySelector("#scenarioPanelTitle").textContent = text.scenario;
-      document.querySelector("#costPanelTitle").textContent = text.costRanking;
       document.querySelector("#otherPanelTitle").textContent = text.other;
       document.querySelector("#otherPanelValue").textContent = text.otherValue;
       document.querySelector("#otherSettingsTitle").textContent = text.settings;
       document.querySelector("#otherCriteriaTitle").textContent = text.criteria;
       document.querySelector("#otherSelectionTitle").textContent = text.selection;
       document.querySelector("#selectionIntro").textContent = text.selectionIntro;
-      document.querySelector("#otherScoringTitle").textContent = text.advancedScoring;
+      const scoringTitle = document.querySelector("#otherScoringTitle");
+      if (scoringTitle) scoringTitle.textContent = text.advancedScoring;
       document.querySelector("#otherAssumptionsTitle").textContent = text.assumptions;
       document.querySelector("#otherMethodTitle").textContent = text.method;
       document.querySelector("#aboutFooterTitle").textContent = text.about;
@@ -3954,7 +4419,6 @@ def write_dashboard_html(
       updateBrandMetrics();
       renderLists();
       renderSelectedCorridor();
-      renderCostRanking();
       if (redraw) drawMap();
     }}
 
@@ -4102,14 +4566,18 @@ def write_dashboard_html(
       const corridor = selectedCorridor();
       const text = activeCopy();
       const scenario = scenarioCost(corridor);
+      const status = parityStatus(corridor);
       return [
         text.memoTitle,
         `${{text.generated}}: ${{APP_DATA.generatedAt}}`,
         "",
         `${{text.memoSelected}}: ${{localizedCorridorName(corridor)}}`,
-        `${{text.score}}: ${{scoreCorridor(corridor).toFixed(1)}}/100`,
+        `${{text.score}}: ${{status.label}}`,
         `${{text.deliveredCost}}: ${{formatUsd(scenario.deliveredCost, 0)}}/tNH3`,
-        `${{text.h2Equivalent}}: ${{formatUsd(scenario.h2EquivalentCost, 2)}}/kgH2-eq`,
+        `${{text.greenPremiumVsCarbonAdjustedGrey}}: ${{formatSignedUsd(scenario.greenPremiumVsCarbonAdjustedGrey, 0)}}/tNH3`,
+        `${{text.ammoniaPowerCost}}: ${{formatUsd(scenario.ammoniaPowerCost, 0)}}/MWh`,
+        `${{text.powerParityGap}}: ${{formatSignedUsd(scenario.powerGapVsCleanFirm, 0)}}/MWh`,
+        `${{text.bestFitEndUse}}: ${{localizedBestFitEndUse(scenario.bestFitEndUse)}}`,
         `${{text.distance}}: ${{formatNumber(scenario.effectiveDistanceKm, 0)}} km`,
         `${{text.routeAssumption}}: ${{localizedRouteType(corridor.shippingRoute?.routeType || localizedDataBasis(corridor.shippingDistanceBasis || ""))}}; ${{text.canalUsed}}: ${{localizedCanal(corridor.shippingRoute?.canalUsed || "")}}; ${{text.routeConfidence}}: ${{localizedConfidence(corridor.shippingRoute?.confidence || "")}}`,
         `${{text.memoPorts}}: ${{localizedPortName(corridor.exportPort)}} ${{text.portTo}} ${{localizedPortName(corridor.importPort)}}`,

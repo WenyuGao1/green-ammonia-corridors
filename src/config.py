@@ -25,6 +25,8 @@ FALLBACK_CORRIDORS_CSV = DATA_DIR / "fallback_corridors.csv"
 FALLBACK_EXPORT_REGIONS_CSV = DATA_DIR / "fallback_export_regions.csv"
 REAL_SHIPPING_ROUTES_CSV = DATA_DIR / "real_shipping_routes.csv"
 SHIPPING_ROUTE_GEOMETRIES_JSON = DATA_DIR / "shipping_route_geometries.json"
+CONVENTIONAL_AMMONIA_BENCHMARKS_CSV = DATA_DIR / "conventional_ammonia_benchmarks.csv"
+IMPORT_MARKET_POWER_BENCHMARKS_CSV = DATA_DIR / "import_market_power_benchmarks.csv"
 COUNTRY_METADATA_CACHE = RAW_DIR / "country_metadata_restcountries.json"
 WORLD_BANK_INDICATOR_CACHE = RAW_DIR / "world_bank_corridor_indicators.json"
 DATA_LINEAGE_JSON = PROCESSED_DIR / "data_lineage.json"
@@ -80,6 +82,23 @@ class EngineeringAssumptions:
     import_terminal_usd_per_tonne_nh3: float = 45.0
     cracking_cost_usd_per_kg_h2: float = 1.20
     conventional_nh3_tco2_per_tonne_nh3: float = 2.4
+
+    # End-use competitiveness assumptions. These turn delivered ammonia into
+    # two decision-relevant comparisons: conventional ammonia parity and
+    # ammonia-fired power parity against local electricity benchmarks.
+    nh3_lhv_mwh_per_tonne: float = 5.17
+    ammonia_power_generation_efficiency: float = 0.42
+    ammonia_power_variable_om_usd_per_mwh: float = 12.0
+    ammonia_power_nox_retrofit_adder_usd_per_mwh: float = 8.0
+    default_carbon_price_usd_per_tco2: float = 100.0
+
+    # Benchmark-score anchors are wider than corridor delivered-cost anchors
+    # because power conversion and carbon parity gaps can be much larger than
+    # route-to-route differences in delivered ammonia cost.
+    green_premium_score_best_usd_per_tonne_nh3: float = -50.0
+    green_premium_score_worst_usd_per_tonne_nh3: float = 500.0
+    power_gap_score_best_usd_per_mwh: float = -20.0
+    power_gap_score_worst_usd_per_mwh: float = 260.0
 
     # Scoring anchors convert engineering metrics into normalized 0-100 values.
     # They are not market forecasts; they define the screening comparison frame.

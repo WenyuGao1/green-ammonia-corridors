@@ -32,6 +32,10 @@ from src.config import (
     PROCESSED_DIR,
     ScoreWeights,
 )
+from src.benchmark_model import (
+    apply_conventional_ammonia_benchmarks,
+    benchmark_source_notes,
+)
 from src.cost_model import calculate_costs
 from src.data_loader import (
     WORLD_BANK_SOURCE_URLS,
@@ -40,7 +44,9 @@ from src.data_loader import (
     ensure_project_directories,
     fetch_world_bank_corridor_indicators,
     load_corridors,
+    load_conventional_ammonia_benchmarks,
     load_export_region_potential,
+    load_import_market_power_benchmarks,
     load_shipping_route_geometries,
     load_shipping_routes,
     apply_shipping_route_geometries,
@@ -48,6 +54,11 @@ from src.data_loader import (
     try_fetch_country_metadata,
 )
 from src.distance import add_shipping_distance
+from src.parity_model import calculate_break_even_metrics
+from src.power_model import (
+    apply_power_benchmarks,
+    calculate_ammonia_power_competitiveness,
+)
 from src.scoring import calculate_feasibility_scores
 from src.visualization import write_dashboard_html
 
@@ -89,6 +100,8 @@ def main() -> Path:
     logging.info("Loading fallback corridor dataset.")
     corridors = load_corridors()
     export_regions = load_export_region_potential()
+    conventional_benchmarks = load_conventional_ammonia_benchmarks()
+    power_benchmarks = load_import_market_power_benchmarks()
 
     # These notes are written into the HTML and lineage JSON. They make the
     # dashboard self-documenting when the standalone file is shared outside the
@@ -100,6 +113,7 @@ def main() -> Path:
         "Trade context: IEA notes ammonia dominates announced low-emissions hydrogen trade projects and Europe is a major target import market: https://www.iea.org/reports/global-hydrogen-review-2024/trade-and-infrastructure",
         "Singapore ammonia hub context: EMA and MPA are studying imported low- or zero-carbon ammonia for power generation and bunkering: https://www.mpa.gov.sg/media-centre/details/consortium-appointed-for-next-phase-of-study-on-low--or-zero-carbon-ammonia-power-generation-and-bunkering-solution",
     ]
+    source_notes.extend(benchmark_source_notes(conventional_benchmarks, power_benchmarks))
 
     world_bank_indicators = None
     if args.skip_online:
@@ -145,6 +159,14 @@ def main() -> Path:
     source_notes.extend(geometry_notes)
     corridors = calculate_costs(corridors, assumptions)
     corridors = calculate_feasibility_scores(corridors, assumptions, weights)
+    corridors = apply_power_benchmarks(corridors, power_benchmarks)
+    corridors = apply_conventional_ammonia_benchmarks(
+        corridors,
+        conventional_benchmarks,
+        assumptions,
+    )
+    corridors = calculate_ammonia_power_competitiveness(corridors, assumptions)
+    corridors = calculate_break_even_metrics(corridors, assumptions)
 
     # Processed CSV and lineage JSON are generated audit artifacts. They are
     # useful during analysis and local QA, but ignored from the public source

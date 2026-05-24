@@ -23,9 +23,11 @@ import pandas as pd
 
 from src.config import (
     COUNTRY_METADATA_CACHE,
+    CONVENTIONAL_AMMONIA_BENCHMARKS_CSV,
     DATA_DIR,
     FALLBACK_CORRIDORS_CSV,
     FALLBACK_EXPORT_REGIONS_CSV,
+    IMPORT_MARKET_POWER_BENCHMARKS_CSV,
     ONLINE_TIMEOUT_SECONDS,
     OUTPUT_DIR,
     PROCESSED_DIR,
@@ -74,6 +76,32 @@ REQUIRED_SHIPPING_ROUTE_COLUMNS = {
     "source_url",
     "confidence",
     "notes",
+}
+
+REQUIRED_CONVENTIONAL_BENCHMARK_COLUMNS = {
+    "market_key",
+    "market_label",
+    "grey_nh3_delivered_usd_per_tonne",
+    "blue_nh3_delivered_usd_per_tonne",
+    "grey_nh3_carbon_intensity_tco2_per_tonne",
+    "source_name",
+    "source_url",
+    "source_note",
+    "data_quality",
+}
+
+REQUIRED_POWER_BENCHMARK_COLUMNS = {
+    "market_key",
+    "market_label",
+    "wholesale_power_usd_per_mwh",
+    "industrial_power_usd_per_mwh",
+    "lng_power_benchmark_usd_per_mwh",
+    "clean_firm_power_benchmark_usd_per_mwh",
+    "carbon_price_usd_per_tco2",
+    "source_name",
+    "source_url",
+    "source_note",
+    "data_quality",
 }
 
 COUNTRY_ISO3_ALIASES = {
@@ -181,6 +209,63 @@ def load_export_region_potential(path: Path = FALLBACK_EXPORT_REGIONS_CSV) -> pd
         logging.warning("Fallback export region potential dataset missing: %s", path)
         return pd.DataFrame()
     return pd.read_csv(path)
+
+
+def _load_required_csv(
+    path: Path,
+    required_columns: set[str],
+    dataset_name: str,
+    numeric_columns: list[str],
+) -> pd.DataFrame:
+    """Load a small curated CSV and validate the schema used by model joins."""
+
+    if not path.exists():
+        logging.warning("%s dataset missing: %s", dataset_name, path)
+        return pd.DataFrame()
+    df = pd.read_csv(path, keep_default_na=False)
+    missing = required_columns.difference(df.columns)
+    if missing:
+        missing_cols = ", ".join(sorted(missing))
+        raise ValueError(f"{dataset_name} dataset is missing required columns: {missing_cols}")
+    for column in numeric_columns:
+        df[column] = pd.to_numeric(df[column], errors="raise")
+    return df
+
+
+def load_conventional_ammonia_benchmarks(
+    path: Path = CONVENTIONAL_AMMONIA_BENCHMARKS_CSV,
+) -> pd.DataFrame:
+    """Load conventional/blue ammonia benchmark assumptions by import market."""
+
+    return _load_required_csv(
+        path=path,
+        required_columns=REQUIRED_CONVENTIONAL_BENCHMARK_COLUMNS,
+        dataset_name="Conventional ammonia benchmark",
+        numeric_columns=[
+            "grey_nh3_delivered_usd_per_tonne",
+            "blue_nh3_delivered_usd_per_tonne",
+            "grey_nh3_carbon_intensity_tco2_per_tonne",
+        ],
+    )
+
+
+def load_import_market_power_benchmarks(
+    path: Path = IMPORT_MARKET_POWER_BENCHMARKS_CSV,
+) -> pd.DataFrame:
+    """Load importer electricity and clean-firm power benchmark assumptions."""
+
+    return _load_required_csv(
+        path=path,
+        required_columns=REQUIRED_POWER_BENCHMARK_COLUMNS,
+        dataset_name="Import-market power benchmark",
+        numeric_columns=[
+            "wholesale_power_usd_per_mwh",
+            "industrial_power_usd_per_mwh",
+            "lng_power_benchmark_usd_per_mwh",
+            "clean_firm_power_benchmark_usd_per_mwh",
+            "carbon_price_usd_per_tco2",
+        ],
+    )
 
 
 def load_shipping_routes(path: Path = REAL_SHIPPING_ROUTES_CSV) -> pd.DataFrame:
@@ -670,6 +755,31 @@ def build_data_lineage(
             "url": "",
         },
         {
+            "name": "Conventional ammonia benchmark",
+            "type": "local benchmark table",
+            "fields": [
+                "grey ammonia delivered benchmark",
+                "blue ammonia delivered benchmark",
+                "grey ammonia carbon intensity",
+                "benchmark source note",
+            ],
+            "path": str(CONVENTIONAL_AMMONIA_BENCHMARKS_CSV.relative_to(DATA_DIR.parent)),
+            "url": "https://www.iea.org/reports/ammonia-technology-roadmap",
+        },
+        {
+            "name": "Import-market power benchmark",
+            "type": "local benchmark table",
+            "fields": [
+                "wholesale power benchmark",
+                "industrial power benchmark",
+                "LNG-to-power benchmark",
+                "clean-firm power benchmark",
+                "carbon price proxy",
+            ],
+            "path": str(IMPORT_MARKET_POWER_BENCHMARKS_CSV.relative_to(DATA_DIR.parent)),
+            "url": "https://www.iea.org/reports/electricity-2026/prices",
+        },
+        {
             "name": "World Bank WDI water stress",
             "type": "online API + cache",
             "fields": ["exporter water-stress proxy"],
@@ -754,6 +864,8 @@ def build_data_lineage(
                         "World Bank importer GDP": row.get("wb_import_gdp_current_usd"),
                         "Representative sea-route distance": row.get("sea_distance_km"),
                         "Representative map route geometry": row.get("route_geometry_basis"),
+                        "Conventional ammonia benchmark": row.get("conv_grey_nh3_delivered_usd_per_tonne"),
+                        "Import-market power benchmark": row.get("power_clean_firm_power_benchmark_usd_per_mwh"),
                     }.items()
                     if pd.notna(value)
                 ],
@@ -770,6 +882,7 @@ def build_data_lineage(
             "Representative shipping routes are curated screening estimates and do not yet represent live AIS tracks or commercial freight quotes.",
             "Map polylines use representative maritime waypoints to show realistic routing shape; they are not navigational charts.",
             "Route multipliers are retained as diagnostics over Haversine distance, not as a substitute for route-by-route maritime due diligence.",
+            "Conventional ammonia and power-market benchmarks are screening proxies for parity analysis, not forward price forecasts.",
             "Port readiness, project power price, and policy scores remain curated assumptions until replaced by dedicated datasets.",
         ],
     }

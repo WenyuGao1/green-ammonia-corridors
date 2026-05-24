@@ -1,14 +1,16 @@
 # Green Ammonia Trade Corridor Simulator
 
-Interactive screening dashboard for future green ammonia trade corridors.
+Interactive feasibility dashboard for future green ammonia trade corridors and
+renewable-energy commodity trade.
 
 > **Live demo:** Open the interactive dashboard on
-> [GitHub Pages](https://wenyugao1.github.io/green_ammonia_trade_corridor_simulator/).
+> [GitHub Pages](https://wenyugao1.github.io/green-ammonia-corridors/).
 > The Pages root redirects to the standalone HTML artifact in `output/`.
 
 The project combines a techno-economic cost model, representative maritime
-routes, geospatial corridor comparison, scenario controls, and transparent data
-lineage in one browser-openable HTML file:
+routes, geospatial corridor comparison, conventional-ammonia parity checks,
+ammonia-to-power parity checks, scenario controls, and transparent data lineage
+in one browser-openable HTML file:
 
 ```text
 output/green_ammonia_trade_corridor_simulator.html
@@ -18,10 +20,9 @@ It is designed as a portfolio-quality analysis project rather than an
 investment-grade engineering study. The dashboard helps answer an early-stage
 question:
 
-> If renewable electricity is converted into hydrogen and then ammonia, which
-> international export-import corridors look relatively attractive once
-> production cost, shipping distance, import handling, market fit, readiness,
-> and water stress are screened together?
+> Can green ammonia become a practical carrier for global renewable-energy
+> trade, and under what delivered-cost, carbon-price, power-market, and end-use
+> assumptions does that claim start to look credible?
 
 ## Screenshots
 
@@ -83,13 +84,12 @@ reference `scotland-wind` project used during development.
 | --- | --- | --- |
 | Full-screen trade map | Shows export nodes, import nodes, and the geographic shape of each corridor. | Pan, zoom, hover, and select a route from the map or left panel. |
 | Representative maritime polylines | Replaces misleading straight chords with sea-lane waypoint geometry for screening visualization. | Use route shape to discuss maritime exposure, but do not treat it as a navigational chart or AIS vessel track. |
-| Route hover and selected-corridor detail | Connects each line to delivered cost, distance, H2-equivalent cost, score, canal context, and end-use framing. | Hover for quick comparison; click or select a corridor for the detailed panel. |
-| Trade corridor ranking | Ranks corridors by the current feasibility score and keeps cost/distance beside the ranking. | Compare where economic, market, and readiness signals point in the same or different directions. |
-| Cost ranking bars | Makes delivered ammonia cost differences legible instead of showing labels alone. | Open the cost ranking panel and compare bar lengths under the current scenario. |
+| Route hover and selected-corridor detail | Connects each line to delivered cost, green premium versus carbon-adjusted grey ammonia, implied ammonia-to-power cost, power gap, and a plain-language parity status. | Hover for quick comparison; click or select a corridor for the detailed panel. |
+| Trade corridor ranking with cost bars | Opens directly as a delivered-cost ranking from low to high. Each corridor row also shows green premium, power-parity gap, parity status, and a horizontal cost bar. | Open the Trade Corridors accordion to compare route economics and select a corridor without moving to a separate ranking panel. |
+| Conventional-ammonia benchmark panel | Compares green ammonia delivered cost with grey ammonia and carbon-adjusted grey ammonia reference levels. | Use it to discuss whether green ammonia is still a premium product or can approach commodity parity under a carbon-price case. |
+| Power-use benchmark panel | Converts delivered ammonia into an implied USD/MWh electricity cost and compares it with LNG-to-power and clean-firm power benchmarks. | Use it to test the stronger claim that ammonia can move renewable energy globally, not just move ammonia as a chemical. |
 | Cost breakdown | Separates H2 input, Haber-Bosch, storage/loading, shipping, and import terminal contributions. | Use it to identify whether a route is dominated by electricity/H2 economics or logistics. |
-| Feasibility score components | Breaks the composite ranking into economics, readiness, and strategic fit. | Expand analysis mode before explaining why the cheapest route is not always the highest-priority route. |
-| Scenario / sensitivity panel | Tests how corridors respond to changing electricity price, shipping cost, electrolyser efficiency, route multiplier, cracking cost, and end-use scenario. | Move sliders or choose presets; the browser recalculates cost-dependent outputs without rerunning Python. |
-| End-use selector | Distinguishes direct ammonia uses from hydrogen cracking cases. | Switch between portfolio, fertiliser/chemicals, marine fuel, power generation, and hydrogen cracking views. |
+| Scenario / sensitivity panel | Tests five headline variables: renewable electricity price, carbon price, electrolyser efficiency, clean-firm power benchmark, and shipping cost. | Move one slider at a time; the browser recalculates the parity conclusion without rerunning Python. |
 | English / Chinese language switcher | Makes the dashboard easier to present to different audiences. | Use the language dropdown in the sidebar header. Reference names and source URLs stay in their original form where translation would be misleading. |
 | Expandable sidebar | Preserves the map-first layout while giving dense analysis room on smaller screens. | Use compact/analysis controls and panel accordions instead of trying to read every panel at once. |
 | `Other` accordion | Groups methodology, screening indicators, simulator context, corridor-selection rationale, data lineage, sources, and disclaimers. | Open it when presenting assumptions, data quality, or limitations. |
@@ -99,14 +99,18 @@ reference `scotland-wind` project used during development.
 
 1. Start with the map to understand trade geography and route concentration.
 2. Select one corridor from the map or corridor list.
-3. Read delivered cost and feasibility score together. They answer different
-   questions: cost is an economic output; feasibility is a screening composite.
-4. Open the cost breakdown to see whether production or logistics dominates.
-5. Change one scenario variable at a time. Electricity price and electrolyser
-   efficiency mostly affect H2 input cost; shipping cost and route multiplier
-   mostly expose route-length sensitivity; cracking cost matters when the target
-   product is delivered hydrogen.
-6. Open `Other` before making claims about realism, source quality, or corridor
+3. Read delivered cost, green premium, power-parity gap, and carrier viability
+   together. Delivered cost is not enough by itself; the core question is
+   whether green ammonia is close to a real destination-market benchmark.
+4. Open the benchmark comparison to see whether the route is closer to
+   conventional ammonia parity, power-use parity, or neither.
+5. Open the cost breakdown to see whether production or logistics dominates.
+6. Change one scenario variable at a time. Electricity price and electrolyser
+   efficiency mostly affect H2 input cost; carbon price changes grey-ammonia
+   parity; clean-firm power price and ammonia power efficiency change the
+   power-generation case; cracking cost matters when the target product is
+   delivered hydrogen.
+7. Open `Other` before making claims about realism, source quality, or corridor
    selection.
 
 ## Methodology
@@ -119,9 +123,12 @@ The model is a screening-level geospatial and techno-economic workflow:
 4. Prefer representative sea-route distance where a route record exists.
 5. Attach maritime waypoint geometry for map visualization.
 6. Calculate hydrogen, ammonia, shipping, terminal, and cracking-related costs.
-7. Score each corridor with explainable economic, readiness, and strategic
+7. Attach conventional ammonia and import-market power benchmark tables.
+8. Calculate green premium, carbon-price parity, implied ammonia-to-power cost,
+   and power-market parity gaps.
+9. Score each corridor with explainable route-readiness and carrier-viability
    dimensions.
-8. Write a standalone HTML dashboard plus local processed audit artifacts.
+10. Write a standalone HTML dashboard plus local processed audit artifacts.
 
 The model separates three layers:
 
@@ -130,6 +137,8 @@ The model separates three layers:
 - **Readiness layer:** port readiness, policy/infrastructure signal, and water
   availability signal.
 - **Strategic layer:** demand-market fit and renewable resource quality.
+- **Benchmark layer:** grey/blue ammonia parity, carbon-adjusted grey ammonia
+  parity, implied ammonia-to-power cost, and local power-benchmark gap.
 
 ## Cost Model
 
@@ -189,13 +198,105 @@ delivered_H2_after_cracking_USD_per_kgH2 =
   + cracking_cost_USD_per_kgH2
 ```
 
-## Feasibility Scoring Model
-
-The feasibility score ranges from 0 to 100. It is designed for transparent
-relative ranking, not project sanctioning.
+For conventional-ammonia parity:
 
 ```text
-Composite corridor score =
+carbon_adjusted_grey_NH3_USD_per_tNH3 =
+    grey_NH3_delivered_benchmark_USD_per_tNH3
+  + carbon_price_USD_per_tCO2
+  * grey_NH3_carbon_intensity_tCO2_per_tNH3
+
+green_premium_vs_grey_USD_per_tNH3 =
+    delivered_green_NH3_USD_per_tNH3
+  - grey_NH3_delivered_benchmark_USD_per_tNH3
+
+green_premium_vs_carbon_adjusted_grey_USD_per_tNH3 =
+    delivered_green_NH3_USD_per_tNH3
+  - carbon_adjusted_grey_NH3_USD_per_tNH3
+
+carbon_price_required_for_grey_parity_USD_per_tCO2 =
+    green_premium_vs_grey_USD_per_tNH3
+  / grey_NH3_carbon_intensity_tCO2_per_tNH3
+```
+
+For ammonia-to-power parity:
+
+```text
+MWh_e_per_tNH3 =
+    NH3_LHV_MWh_per_tNH3
+  * ammonia_power_generation_efficiency
+
+ammonia_to_power_cost_USD_per_MWh =
+    delivered_green_NH3_USD_per_tNH3 / MWh_e_per_tNH3
+  + ammonia_power_variable_O&M_USD_per_MWh
+  + NOx_or_retrofit_adder_USD_per_MWh
+
+power_gap_vs_clean_firm_USD_per_MWh =
+    ammonia_to_power_cost_USD_per_MWh
+  - clean_firm_power_benchmark_USD_per_MWh
+
+break_even_delivered_NH3_for_power_parity_USD_per_tNH3 =
+    (clean_firm_power_benchmark_USD_per_MWh - generation_adders_USD_per_MWh)
+  * MWh_e_per_tNH3
+```
+
+## Feasibility And Carrier-Viability Scoring Model
+
+The dashboard front end is intentionally simplified around one question:
+how close is each corridor to commodity or power-use parity?
+
+The map and route list use a compact parity-proximity score derived from two
+benchmark gaps:
+
+```text
+commodity_competitiveness_score =
+    inverse_linear_score(
+      green_premium_vs_carbon_adjusted_grey,
+      best = -50 USD/tNH3,
+      worst = 500 USD/tNH3
+    )
+
+power_competitiveness_score =
+    inverse_linear_score(
+      power_gap_vs_clean_firm,
+      best = -20 USD/MWh,
+      worst = 260 USD/MWh
+    )
+
+displayed_parity_score =
+  0.56 * commodity_competitiveness_score
++ 0.44 * power_competitiveness_score
+```
+
+The selected-corridor panel reports the result as a plain-language status:
+
+```text
+Competitive:
+  green premium vs carbon-adjusted grey <= 0
+  OR power gap vs clean firm <= 0
+
+Near parity:
+  green premium vs carbon-adjusted grey <= 100 USD/tNH3
+  OR power gap vs clean firm <= 75 USD/MWh
+
+Premium market:
+  green premium vs carbon-adjusted grey <= 260 USD/tNH3
+  OR power gap vs clean firm <= 180 USD/MWh
+
+Not yet competitive:
+  all gaps are above those thresholds
+```
+
+The backend still calculates the fuller route-readiness and end-use scores for
+audit and future extension, but they are no longer foregrounded in the main UI.
+This keeps the presentation focused on the project thesis rather than on a
+large scoring framework.
+
+The route-readiness score ranges from 0 to 100. It is designed for transparent
+relative ranking if a maintainer wants to inspect or reuse it later.
+
+```text
+Route-readiness score =
   0.3150 * delivered_cost_score
 + 0.1350 * distance_score
 + 0.1200 * port_readiness_score
@@ -220,6 +321,32 @@ Readiness score =
 Strategic score =
   0.55 * demand_market_score
 + 0.45 * renewable_resource_score
+```
+
+End-use viability is still generated in `data/processed/corridor_results.csv`
+because green ammonia may be more plausible first as fertiliser/chemical
+feedstock or marine fuel than as a large-scale power fuel:
+
+```text
+fertiliser_viability_score =
+  0.55 * commodity_competitiveness_score
++ 0.25 * demand_market_score
++ 0.20 * port_readiness_score
+
+marine_fuel_viability_score =
+  0.45 * commodity_competitiveness_score
++ 0.25 * port_readiness_score
++ 0.30 * policy_infrastructure_score
+
+power_viability_score =
+  0.60 * power_competitiveness_score
++ 0.25 * policy_infrastructure_score
++ 0.15 * demand_market_score
+
+hydrogen_carrier_viability_score =
+  0.60 * cracked_H2_cost_score
++ 0.25 * policy_infrastructure_score
++ 0.15 * demand_market_score
 ```
 
 Interpretation rules:
@@ -271,6 +398,27 @@ scores.
 | `delivered_h2_after_cracking_usd_per_kg_h2` | USD/kgH2 | `delivered_cost_USD_per_kgH2_equivalent + cracking_cost_USD_per_kgH2`. | Hydrogen cracking scenario metric. |
 | `avoided_tco2_per_tonne_nh3` | tCO2/tNH3 | Central comparison assumption for conventional ammonia intensity avoided. | Optional context field; not a full lifecycle carbon accounting result. |
 
+### Benchmark and parity indicators
+
+| Indicator | Unit | Calculation | Dashboard role |
+| --- | --- | --- | --- |
+| `conv_grey_nh3_delivered_usd_per_tonne` | USD/tNH3 | Import-market benchmark from `data/conventional_ammonia_benchmarks.csv`. | Reference cost for conventional grey ammonia. |
+| `conv_blue_nh3_delivered_usd_per_tonne` | USD/tNH3 | Import-market benchmark from `data/conventional_ammonia_benchmarks.csv`. | Reference cost for blue ammonia comparison. |
+| `conv_grey_nh3_carbon_intensity_tco2_per_tonne` | tCO2/tNH3 | Screening carbon-intensity proxy disclosed in the benchmark table. | Converts carbon price into a carbon-adjusted grey-ammonia benchmark. |
+| `carbon_adjusted_grey_nh3_cost_usd_per_tonne` | USD/tNH3 | `grey_NH3_benchmark + carbon_price * grey_NH3_carbon_intensity`. | Tests whether green ammonia approaches fossil ammonia under a carbon-cost case. |
+| `green_premium_vs_grey_usd_per_tonne` | USD/tNH3 | `delivered_green_NH3 - grey_NH3_benchmark`. | Plain green premium before carbon-price adjustment. |
+| `green_premium_vs_carbon_adjusted_grey_usd_per_tonne` | USD/tNH3 | `delivered_green_NH3 - carbon_adjusted_grey_NH3`. | Main commodity-parity signal shown in the UI. Lower or negative is better. |
+| `green_premium_vs_blue_usd_per_tonne` | USD/tNH3 | `delivered_green_NH3 - blue_NH3_benchmark`. | Helps compare green ammonia against a lower-carbon conventional alternative. |
+| `carbon_price_required_for_grey_parity_usd_per_tco2` | USD/tCO2 | `green_premium_vs_grey / grey_NH3_carbon_intensity`, clipped at zero. | Break-even carbon-price diagnostic for grey-ammonia parity. |
+| `power_clean_firm_power_benchmark_usd_per_mwh` | USD/MWh | Import-market benchmark from `data/import_market_power_benchmarks.csv`. | Reference value for clean, firm, dispatchable power. |
+| `power_lng_power_benchmark_usd_per_mwh` | USD/MWh | Import-market benchmark from `data/import_market_power_benchmarks.csv`. | Reference value for LNG-to-power comparison. |
+| `ammonia_to_power_cost_usd_per_mwh` | USD/MWh | `delivered_green_NH3 / (NH3_LHV * power_efficiency) + power_generation_adders`. | Converts delivered ammonia into an implied electricity cost. |
+| `power_gap_vs_clean_firm_usd_per_mwh` | USD/MWh | `ammonia_to_power_cost - clean_firm_power_benchmark`. | Main power-use parity signal. Lower or negative is better. |
+| `power_gap_vs_lng_usd_per_mwh` | USD/MWh | `ammonia_to_power_cost - LNG_power_benchmark`. | Shows how far ammonia power remains from fossil fuel power economics. |
+| `break_even_delivered_nh3_for_power_parity_usd_per_tonne` | USD/tNH3 | `(clean_firm_power_benchmark - generation_adders) * MWh_e_per_tNH3`. | Delivered-ammonia cost target required for power parity. |
+| `break_even_power_price_for_power_parity_usd_per_mwh` | USD/MWh renewable electricity | Solves the delivered-cost equation for renewable electricity price using the power-parity delivered-NH3 target. | Shows how low production electricity must become for ammonia power to compete. |
+| `break_even_power_price_for_grey_parity_usd_per_mwh` | USD/MWh renewable electricity | Solves the delivered-cost equation for renewable electricity price using the carbon-adjusted grey-ammonia target. | Shows how low production electricity must become for commodity parity. |
+
 ### Screening-input indicators
 
 | Indicator | Scale | Calculation or definition | Current evidence basis |
@@ -297,8 +445,16 @@ resource, water, and offtake conditions.
 | `economic_score` | 0-100 | `0.70 * delivered_cost_score + 0.30 * distance_score`. | Cost and logistics burden. |
 | `readiness_score` | 0-100 | `0.40 * port_readiness_score + 0.35 * policy_infrastructure_score + 0.25 * water_availability_score`. | Implementation screen. |
 | `strategic_score` | 0-100 | `0.55 * demand_market_score + 0.45 * renewable_resource_score`. | Resource-market fit screen. |
-| `feasibility_score` | 0-100 | Weighted composite defined in the scoring section above. | Main route ranking score. |
-| `feasibility_band` | text | `High` for `>=80`; `Competitive` for `>=65`; `Watchlist` for `>=50`; otherwise `Early-stage`. | Qualitative screen label, not a bankability rating. |
+| `feasibility_score` | 0-100 | Route-readiness weighted composite defined in the scoring section above. | Supporting route-quality diagnostic. |
+| `commodity_competitiveness_score` | 0-100 | Inverse score of `green_premium_vs_carbon_adjusted_grey_usd_per_tonne` using the configured best/worst anchors. | Commodity-parity score. |
+| `power_competitiveness_score` | 0-100 | Inverse score of `power_gap_vs_clean_firm_usd_per_mwh` using the configured best/worst anchors. | Power-use parity score. |
+| `energy_carrier_viability_score` | 0-100 | `0.45 * commodity_competitiveness + 0.40 * power_competitiveness + 0.15 * policy_infrastructure`. | Backend diagnostic retained for audit and future extension; the main UI now uses the simpler parity status. |
+| `fertiliser_viability_score` | 0-100 | Commodity competitiveness plus demand and port readiness weighting. | Direct ammonia end-use signal. |
+| `marine_fuel_viability_score` | 0-100 | Commodity competitiveness plus port and policy weighting. | Maritime fuel / bunkering signal. |
+| `power_viability_score` | 0-100 | Power competitiveness plus policy and demand weighting. | Ammonia-to-power signal. |
+| `hydrogen_carrier_viability_score` | 0-100 | Cracked-H2 cost score plus policy and demand weighting. | Imported hydrogen carrier signal. |
+| `best_fit_end_use` | text | Highest score among the four end-use viability scores. | Helps explain where the corridor is most plausible first. |
+| `feasibility_band` / `energy_carrier_viability_band` | text | `High` for `>=80`; `Competitive` for `>=65`; `Watchlist` for `>=50`; otherwise `Early-stage`. | Qualitative screen label, not a bankability rating. |
 
 `inverse_linear_score(value, best, worst)` returns `100` at or below the
 best-value anchor, `0` at or above the worst-value anchor, and a clipped linear
@@ -311,17 +467,17 @@ interpolation between those anchors.
 | Electricity-price scenario | `corridor_base_electricity_price * electricity_multiplier_pct / 100`. | Re-tests production cost under cheaper or more expensive renewable power. |
 | Shipping-cost scenario | Replaces the base `USD/tNH3 per 1,000 km` shipping adder in the browser. | Re-tests route economics under freight-cost stress. |
 | Electrolyser-efficiency scenario | Replaces `kWh/kgH2` in electricity cost and browser-side electrolyser CAPEX contribution. | Re-tests H2 production economics and conversion sensitivity. |
-| Route-multiplier scenario | Multiplies the base route distance used by the browser scenario. | Tests route detours or stress beyond the stored corridor route assumption. |
-| Cracking-cost scenario | Adds `USD/kgH2` after import. | Matters when interpreting ammonia as a hydrogen carrier rather than a direct ammonia product. |
+| Carbon-price scenario | Adjusts the carbon price applied to grey-ammonia carbon intensity. | Tests whether carbon pricing can close the commodity green premium. |
+| Clean-firm power benchmark scenario | Adjusts the local clean-firm power value benchmark. | Tests whether ammonia power is being compared against a low-value or high-value electricity service. |
 | Screening uncertainty | Starts at `10%`, then adds `4%` for fallback-only online-data status, `3%` for scenario distance above `10,000 km`, `2.5%` for port readiness below `70`, and `1.5%` for delivered cost above `USD 800/tNH3`; clipped to `10-24%`. | Creates the displayed screening delivered-cost range. |
 | Confidence label | `High` if uncertainty `<=12%`; `Medium` if `<=18%`; otherwise `Low`. | Communicates screening-data confidence, not statistical confidence. |
 | Risk tags | Rule-based labels from water availability, long/short route, delivered cost, cracking exposure, and port readiness thresholds. | Presentation aid for discussing what drives caution or attractiveness. |
 
-Scenario controls recalculate delivered cost, H2-equivalent cost, delivered H2
-after cracking, the cost breakdown, the cost range, `delivered_cost_score`,
-`distance_score`, and all score aggregates that depend on those two score
-components. They do not overwrite the curated data files or automatically
-replace resource, port, demand, policy, or water screening inputs.
+Scenario controls recalculate delivered cost, green premium, carbon-price
+parity, ammonia-to-power cost, power-parity gaps, the cost breakdown, and the
+plain-language parity status. They do not overwrite the curated data files or
+automatically replace resource, port, demand, policy, water, or benchmark
+screening inputs.
 
 ## Corridor Selection
 
@@ -360,6 +516,21 @@ The repository is fallback-first so it runs reliably offline.
 | `data/fallback_export_regions.csv` | Export-region resource context and fallback potential scores. |
 | `data/real_shipping_routes.csv` | Auditable representative sea-route distance rows, source labels, canal use, sailing-day estimate, and confidence. |
 | `data/shipping_route_geometries.json` | Waypoint polylines for map route rendering. |
+| `data/conventional_ammonia_benchmarks.csv` | Destination-market grey ammonia, blue ammonia, carbon-intensity, source-note, and data-quality benchmark table. |
+| `data/import_market_power_benchmarks.csv` | Destination-market wholesale power, industrial power, LNG-to-power, clean-firm power, carbon-price, source-note, and data-quality benchmark table. |
+
+### Benchmark sources
+
+The benchmark tables are version-controlled so the dashboard remains
+reproducible, and every row includes a source name, URL, note, and quality flag.
+They are deliberately labelled as screening proxies:
+
+- Conventional ammonia context references the IEA Ammonia Technology Roadmap.
+- Import-market power context references the IEA Electricity 2026 prices page.
+- The dashboard discloses these sources under `Other -> Sources` and in the
+  generated data-lineage section.
+- Investment-grade work should replace these rows with current contract,
+  project, market quotation, or licensed price data.
 
 ### Optional online enrichment
 
@@ -403,7 +574,7 @@ AIS-derived vessel tracks or navigational routes.
 ## Repository Layout
 
 ```text
-green_ammonia_trade_corridor_simulator/
+green-ammonia-corridors/
 ├── main.py
 ├── requirements.txt
 ├── README.md
@@ -413,6 +584,8 @@ green_ammonia_trade_corridor_simulator/
 │   ├── fallback_export_regions.csv
 │   ├── real_shipping_routes.csv
 │   ├── shipping_route_geometries.json
+│   ├── conventional_ammonia_benchmarks.csv
+│   ├── import_market_power_benchmarks.csv
 │   ├── raw/                 # Optional online caches, ignored except .gitkeep
 │   └── processed/           # Generated audit artifacts, ignored except .gitkeep
 ├── docs/
@@ -424,6 +597,9 @@ green_ammonia_trade_corridor_simulator/
     ├── data_loader.py
     ├── distance.py
     ├── cost_model.py
+    ├── benchmark_model.py
+    ├── power_model.py
+    ├── parity_model.py
     ├── scoring.py
     ├── visualization.py
     └── utils.py
@@ -488,7 +664,7 @@ the Pages root URL to the standalone interactive dashboard.
 The live demo is published at:
 
 ```text
-https://wenyugao1.github.io/green_ammonia_trade_corridor_simulator/
+https://wenyugao1.github.io/green-ammonia-corridors/
 ```
 
 Pages for custom workflows must be enabled for the repository if GitHub does
@@ -500,6 +676,10 @@ not enable the workflow deployment automatically.
 - Add corridors in `data/fallback_corridors.csv`.
 - Add auditable sea-route distance rows in `data/real_shipping_routes.csv`.
 - Add or refine route map geometry in `data/shipping_route_geometries.json`.
+- Update conventional ammonia benchmarks in
+  `data/conventional_ammonia_benchmarks.csv`.
+- Update import-market power benchmarks in
+  `data/import_market_power_benchmarks.csv`.
 - Keep source notes and data-lineage behavior in `src/data_loader.py`.
 - Keep dashboard interaction, language strings, layout, and browser-side
   sensitivity logic in `src/visualization.py`.
@@ -515,6 +695,7 @@ port engineering model. It excludes:
 - Grid connection, land, desalination, brine management, and site permitting
 - EPC contingency, taxes, depreciation, financing structure, and offtake credit
 - Detailed import/export terminal expansion CAPEX
+- Live ammonia contract prices, freight quotes, and power-market dispatch value
 - Certification, subsidy, carbon-price, and regulation pathways by market
 - AIS-derived vessel routing, freight quotes, weather routing, canal fees, and
   port waiting time
