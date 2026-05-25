@@ -423,7 +423,7 @@ def write_dashboard_html(
       --violet: #7463a5;
       --shadow: 0 18px 45px rgba(21, 32, 30, 0.16);
       --sidebar-width: clamp(460px, 31vw, 620px);
-      --sidebar-analysis-width: clamp(980px, 76vw, 1380px);
+      --sidebar-analysis-width: clamp(940px, 68vw, 1180px);
       --sidebar-gap: 18px;
       font-family: {FONT_STACK};
     }}
@@ -1154,16 +1154,16 @@ def write_dashboard_html(
       padding: 0 14px 14px;
     }}
 
-    .analysis-results-column {{
+    .analysis-workbench > .selected-corridor,
+    .scenario-workbench .scenario-controls {{
+      padding: 0;
+    }}
+
+    .analysis-body {{
       min-width: 0;
       display: grid;
       align-content: start;
       gap: 12px;
-    }}
-
-    .analysis-results-column .selected-corridor,
-    .scenario-workbench .scenario-controls {{
-      padding: 0;
     }}
 
     .analysis-panel {{
@@ -1202,13 +1202,18 @@ def write_dashboard_html(
       white-space: nowrap;
     }}
 
-    body.analysis-open .analysis-workbench {{
-      grid-template-columns: minmax(0, 1.45fr) minmax(360px, 0.55fr);
+    body.analysis-open .analysis-body {{
+      grid-template-columns: minmax(520px, 640px) minmax(320px, 360px);
       align-items: start;
+      justify-content: start;
+    }}
+
+    body.analysis-open .metric-grid {{
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }}
 
     body.analysis-open .analysis-panel {{
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: 1fr;
     }}
 
     body.analysis-open .scenario-workbench {{
@@ -1219,6 +1224,14 @@ def write_dashboard_html(
     body.analysis-open .scenario-workbench .scenario-row {{
       grid-template-columns: 1fr;
       gap: 7px;
+    }}
+
+    body.analysis-open .scenario-workbench .scenario-actions {{
+      grid-template-columns: 1fr;
+    }}
+
+    body.analysis-open .scenario-workbench .scenario-actions button {{
+      justify-self: end;
     }}
 
     .analysis-card {{
@@ -1249,7 +1262,7 @@ def write_dashboard_html(
 
     .benchmark-row {{
       display: grid;
-      grid-template-columns: minmax(118px, 0.85fr) minmax(96px, 1fr) minmax(104px, max-content);
+      grid-template-columns: minmax(170px, 1fr) minmax(130px, 0.9fr) minmax(92px, max-content);
       gap: 10px;
       align-items: center;
       color: var(--muted);
@@ -1264,7 +1277,7 @@ def write_dashboard_html(
     }}
 
     .benchmark-row strong {{
-      min-width: 104px;
+      min-width: 92px;
       color: var(--ink);
       font-size: 12px;
       line-height: 1.15;
@@ -1275,7 +1288,7 @@ def write_dashboard_html(
 
     .benchmark-row .bar-track {{
       height: 11px;
-      min-width: 96px;
+      min-width: 130px;
       background: rgba(23, 35, 34, 0.08);
     }}
 
@@ -1502,7 +1515,7 @@ def write_dashboard_html(
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px;
-      align-items: start;
+      align-items: end;
     }}
 
     .scenario-actions button {{
@@ -1517,6 +1530,7 @@ def write_dashboard_html(
       margin: 4px 0 0;
       color: var(--muted);
       font-size: 12px;
+      line-height: 1.35;
     }}
 
     .assumption-table {{
@@ -1919,7 +1933,7 @@ def write_dashboard_html(
       body.analysis-open .bottom-stack {{
         display: none;
       }}
-      body.analysis-open .analysis-workbench,
+      body.analysis-open .analysis-body,
       body.analysis-open .analysis-panel {{
         grid-template-columns: 1fr;
       }}
@@ -2007,7 +2021,7 @@ def write_dashboard_html(
         overflow: visible;
       }}
 
-      .analysis-workbench,
+      .analysis-body,
       .analysis-panel {{
         grid-template-columns: 1fr !important;
       }}
@@ -2104,17 +2118,17 @@ def write_dashboard_html(
           </button>
           <div class="accordion-content" id="selectedPanelContent">
             <div class="analysis-workbench">
-              <div class="analysis-results-column">
-                <div id="selectedCorridorDetail" class="selected-corridor"></div>
+              <div id="selectedCorridorDetail" class="selected-corridor"></div>
+              <div class="analysis-body">
                 <div id="analysisPanel" class="analysis-panel"></div>
+                <aside class="scenario-workbench" aria-labelledby="scenarioPanelTitle">
+                  <div class="scenario-workbench-header">
+                    <h4 id="scenarioPanelTitle">Scenario sensitivity</h4>
+                    <span id="scenarioPanelValue">base case</span>
+                  </div>
+                  <div class="scenario-controls" id="scenarioControls"></div>
+                </aside>
               </div>
-              <aside class="scenario-workbench" aria-labelledby="scenarioPanelTitle">
-                <div class="scenario-workbench-header">
-                  <h4 id="scenarioPanelTitle">Scenario sensitivity</h4>
-                  <span id="scenarioPanelValue">base case</span>
-                </div>
-                <div class="scenario-controls" id="scenarioControls"></div>
-              </aside>
             </div>
           </div>
         </section>
