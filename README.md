@@ -105,11 +105,12 @@ reference `scotland-wind` project used during development.
 4. Open the benchmark comparison to see whether the route is closer to
    conventional ammonia parity, power-use parity, or neither.
 5. Open the cost breakdown to see whether production or logistics dominates.
-6. Change one scenario variable at a time. Electricity price and electrolyser
+6. Change one scenario variable at a time. The public workbench exposes five
+   headline controls: electricity price, carbon price, electrolyser efficiency,
+   clean-firm power benchmark, and shipping cost. Electricity and electrolyser
    efficiency mostly affect H2 input cost; carbon price changes grey-ammonia
-   parity; clean-firm power price and ammonia power efficiency change the
-   power-generation case; cracking cost matters when the target product is
-   delivered hydrogen.
+   parity; clean-firm power value changes the power-generation case; shipping
+   cost exposes logistics sensitivity.
 7. Open `Other` before making claims about realism, source quality, or corridor
    selection.
 
@@ -374,7 +375,7 @@ scores.
 | `sea_distance_nm` | nautical miles | Representative sea-route distance in nautical-mile units. | Route context shown with route source, canal use, sailing-day proxy, and confidence. |
 | `route_multiplier` | multiple | If sea-route distance exists: `sea_distance_km / haversine_distance_km`. Otherwise use the curated detour proxy for that corridor. | Explains how much straight-line geometry understates maritime distance. |
 | `effective_shipping_distance_km` | km | `sea_distance_km` when available; otherwise `haversine_distance_km * route_multiplier`. | Shipping-cost and distance-score input in the Python base case. |
-| Scenario effective distance | km | `base_route_distance_km * scenario_route_multiplier`, where `base_route_distance_km` is the available sea-route or route-adjusted fallback distance. | Browser-side route-stress sensitivity. It changes shipping cost and distance-dependent scoring. |
+| Browser effective distance | km | `base_route_distance_km * route_multiplier_state`, where `base_route_distance_km` is the available sea-route or route-adjusted fallback distance. The public workbench currently keeps `route_multiplier_state = 1`; the hook remains for future route-stress scenarios. | Browser-side distance used by shipping cost and distance-dependent scoring. |
 | `estimated_days_at_13kn` | days | Route-table sea distance divided by the screening vessel-speed proxy where supplied. | Route context only; it does not currently change cost equations. |
 | `route_waypoints` | latitude/longitude sequence | Representative maritime polyline points. | Map visualization input. It shapes the displayed line but is not a navigational route. |
 
