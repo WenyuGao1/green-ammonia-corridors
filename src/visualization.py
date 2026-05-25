@@ -423,7 +423,7 @@ def write_dashboard_html(
       --violet: #7463a5;
       --shadow: 0 18px 45px rgba(21, 32, 30, 0.16);
       --sidebar-width: clamp(460px, 31vw, 620px);
-      --sidebar-analysis-width: clamp(900px, 68vw, 1160px);
+      --sidebar-analysis-width: clamp(980px, 76vw, 1380px);
       --sidebar-gap: 18px;
       font-family: {FONT_STACK};
     }}
@@ -1148,15 +1148,77 @@ def write_dashboard_html(
       text-transform: uppercase;
     }}
 
-    .analysis-panel {{
-      display: none;
+    .analysis-workbench {{
+      display: grid;
+      gap: 12px;
       padding: 0 14px 14px;
+    }}
+
+    .analysis-results-column {{
+      min-width: 0;
+      display: grid;
+      align-content: start;
       gap: 12px;
     }}
 
-    body.analysis-open .analysis-panel {{
+    .analysis-results-column .selected-corridor,
+    .scenario-workbench .scenario-controls {{
+      padding: 0;
+    }}
+
+    .analysis-panel {{
       display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(260px, 0.92fr);
+      gap: 12px;
+    }}
+
+    .scenario-workbench {{
+      min-width: 0;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      border: 1px solid rgba(23, 35, 34, 0.1);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.74);
+      padding: 12px;
+    }}
+
+    .scenario-workbench-header {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }}
+
+    .scenario-workbench-header h4 {{
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.15;
+    }}
+
+    .scenario-workbench-header span {{
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }}
+
+    body.analysis-open .analysis-workbench {{
+      grid-template-columns: minmax(0, 1.45fr) minmax(360px, 0.55fr);
+      align-items: start;
+    }}
+
+    body.analysis-open .analysis-panel {{
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }}
+
+    body.analysis-open .scenario-workbench {{
+      position: sticky;
+      top: 12px;
+    }}
+
+    body.analysis-open .scenario-workbench .scenario-row {{
+      grid-template-columns: 1fr;
+      gap: 7px;
     }}
 
     .analysis-card {{
@@ -1585,7 +1647,7 @@ def write_dashboard_html(
 
     body.analysis-open .top-tools {{
       left: calc(14px + var(--sidebar-analysis-width) + var(--sidebar-gap));
-      width: clamp(260px, 24vw, 360px);
+      width: min(320px, max(220px, calc(100vw - var(--sidebar-analysis-width) - 52px)));
     }}
 
     body.sidebar-collapsed .top-tools {{
@@ -1649,7 +1711,7 @@ def write_dashboard_html(
     }}
 
     body.analysis-open .bottom-stack {{
-      width: min(310px, calc(100vw - var(--sidebar-analysis-width) - 108px));
+      width: min(310px, max(220px, calc(100vw - var(--sidebar-analysis-width) - 108px)));
     }}
 
     body.sidebar-collapsed .bottom-stack {{
@@ -1840,7 +1902,7 @@ def write_dashboard_html(
     @media (max-width: 1180px) {{
       :root {{
         --sidebar-width: clamp(440px, 38vw, 520px);
-        --sidebar-analysis-width: min(calc(100vw - 42px), 920px);
+        --sidebar-analysis-width: min(calc(100vw - 42px), 1060px);
       }}
 
       .app-shell {{ grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }}
@@ -1852,9 +1914,12 @@ def write_dashboard_html(
         width: clamp(280px, 30vw, 360px);
       }}
       body.analysis-open .top-tools {{
-        left: calc(14px + var(--sidebar-analysis-width) + var(--sidebar-gap));
-        width: clamp(240px, 24vw, 300px);
+        display: none;
       }}
+      body.analysis-open .bottom-stack {{
+        display: none;
+      }}
+      body.analysis-open .analysis-workbench,
       body.analysis-open .analysis-panel {{
         grid-template-columns: 1fr;
       }}
@@ -1942,8 +2007,13 @@ def write_dashboard_html(
         overflow: visible;
       }}
 
+      .analysis-workbench,
       .analysis-panel {{
         grid-template-columns: 1fr !important;
+      }}
+
+      .scenario-workbench {{
+        position: static !important;
       }}
 
       .sidebar-toggle,
@@ -2028,24 +2098,24 @@ def write_dashboard_html(
 
         <section class="section accordion is-open" id="selectedPanel">
           <button class="accordion-summary" type="button" aria-controls="selectedPanelContent" aria-expanded="true">
-            <span class="accordion-title" id="selectedPanelTitle">Selected corridor</span>
+            <span class="accordion-title" id="selectedPanelTitle">Corridor analysis</span>
             <span class="accordion-value" id="selectedPanelValue">details</span>
             <span class="accordion-chevron">v</span>
           </button>
           <div class="accordion-content" id="selectedPanelContent">
-            <div id="selectedCorridorDetail" class="selected-corridor"></div>
-            <div id="analysisPanel" class="analysis-panel"></div>
-          </div>
-        </section>
-
-        <section class="section accordion is-open" id="scenarioPanel">
-          <button class="accordion-summary" type="button" aria-controls="scenarioPanelContent" aria-expanded="true">
-            <span class="accordion-title" id="scenarioPanelTitle">Scenario sensitivity</span>
-            <span class="accordion-value" id="scenarioPanelValue">base case</span>
-            <span class="accordion-chevron">v</span>
-          </button>
-          <div class="accordion-content" id="scenarioPanelContent">
-            <div class="scenario-controls" id="scenarioControls"></div>
+            <div class="analysis-workbench">
+              <div class="analysis-results-column">
+                <div id="selectedCorridorDetail" class="selected-corridor"></div>
+                <div id="analysisPanel" class="analysis-panel"></div>
+              </div>
+              <aside class="scenario-workbench" aria-labelledby="scenarioPanelTitle">
+                <div class="scenario-workbench-header">
+                  <h4 id="scenarioPanelTitle">Scenario sensitivity</h4>
+                  <span id="scenarioPanelValue">base case</span>
+                </div>
+                <div class="scenario-controls" id="scenarioControls"></div>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -2308,7 +2378,7 @@ def write_dashboard_html(
           "Australia -> Singapore captures a shorter Asia-Pacific supply case aimed at port, power, and bunkering-hub use cases rather than only fertiliser or H2-carrier imports."
         ],
         corridors: "Trade corridors",
-        selected: "Selected corridor",
+        selected: "Corridor analysis",
         model: "Scoring model",
         assumptions: "Cost assumptions",
         scenario: "Scenario sensitivity",
@@ -2487,7 +2557,7 @@ def write_dashboard_html(
         }},
         leafletFallback: "Leaflet could not load.",
         leafletFallbackText: "The interface still contains the full corridor data, but the reference-style tiled map requires the Leaflet CDN.",
-        sensitivityNote: "Score weights re-rank routes in-browser. Cost sensitivity is handled in the scenario panel above.",
+        sensitivityNote: "Score weights re-rank routes in-browser. Cost sensitivity is handled in the corridor analysis workbench.",
         dataLineage: "Data lineage",
         lineageRecords: "WDI records",
         lineageType: "Type",
@@ -2503,7 +2573,7 @@ def write_dashboard_html(
           "Representative sea-route distances are loaded from data/real_shipping_routes.csv when available; AIS-derived maritime routing remains a future extension.",
           "Map trade lines use representative maritime waypoints from data/shipping_route_geometries.json, so Suez, North Sea, Pacific, and Atlantic corridors are drawn as routed sea lanes rather than straight chords.",
           "Conventional ammonia and import-market power benchmarks are screening reference ranges, disclosed under Sources, and should be replaced with current contract or market data for investment-grade work.",
-          "Cost assumptions are centralized in src/config.py; the scenario panel applies temporary in-browser sensitivity changes.",
+          "Cost assumptions are centralized in src/config.py; the scenario controls apply temporary in-browser sensitivity changes.",
           "This dashboard excludes taxes, EPC contingency, safety zoning, canal fees, port waiting time, vessel boil-off/fuel curves, and hourly renewable profiles."
         ],
         modes: {{
@@ -2551,7 +2621,7 @@ def write_dashboard_html(
           "澳大利亚 -> 新加坡 展示更短的亚太供应路径及港口、发电、氨加注枢纽用途，使项目不只围绕化肥和氢载体进口。"
         ],
         corridors: "贸易走廊",
-        selected: "选中走廊",
+        selected: "走廊分析",
         model: "评分模型",
         assumptions: "成本假设",
         scenario: "情景敏感性",
@@ -3884,6 +3954,7 @@ def write_dashboard_html(
     }}
 
     function openAnalysis() {{
+      openAccordion("selectedPanel");
       document.body.classList.add("analysis-open");
       document.querySelector("#expandPanel").classList.add("active");
       window.setTimeout(() => {{
@@ -4043,7 +4114,7 @@ def write_dashboard_html(
           </span>
           <span class="corridor-score status-badge ${{escapeHtml(status.tone)}}">${{escapeHtml(status.label)}}</span>
         `;
-        button.addEventListener("click", () => setSelectedCorridor(corridor.id));
+        button.addEventListener("click", () => setSelectedCorridor(corridor.id, true));
         item.append(button);
         return item;
       }}));
@@ -4499,6 +4570,9 @@ def write_dashboard_html(
         summary.addEventListener("click", () => {{
           panel.classList.toggle("is-open");
           syncNativeState();
+          if (panel.id === "selectedPanel") {{
+            panel.classList.contains("is-open") ? openAnalysis() : closeAnalysis();
+          }}
         }});
         syncNativeState();
       }});
